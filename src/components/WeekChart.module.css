@@ -1,0 +1,75 @@
+.chart {
+  --tone: var(--caffeine);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 140px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.barArea {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1;
+}
+
+.bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--tone);
+}
+
+.empty .bar {
+  background: var(--surface-2);
+}
+
+.over .bar {
+  background: var(--danger);
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.today .label {
+  color: var(--text);
+}
+
+/* The daily limit as a dashed line across all bars. */
+.limit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--text) 45%, transparent);
+  pointer-events: none;
+}
+
+.limitLabel {
+  position: absolute;
+  right: 0;
+  transform: translateY(-110%);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
