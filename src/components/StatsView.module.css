@@ -1,0 +1,128 @@
+.title {
+  margin: 12px 0 2px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+}
+
+.range {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.status {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.empty {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.loadError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.loadError p {
+  margin: 0;
+}
+
+.loadError button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.card {
+  --tone: var(--caffeine);
+  padding: 18px 16px 16px;
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.card + .card {
+  margin-top: 14px;
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.total {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 2px;
+  font-size: 0.55em;
+  font-weight: 600;
+}
+
+.change {
+  margin: -10px 0 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: 16px 2px 0;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.overLimit {
+  color: var(--danger);
+}
