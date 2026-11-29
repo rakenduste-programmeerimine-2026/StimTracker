@@ -1,8 +1,9 @@
 "use server";
 
+import { INVALID_SETTINGS, parseSettings } from "@/lib/settings/input";
 import { settingsDbErrorMessage } from "@/lib/settings/errors";
-import { SETTINGS_COLUMNS, rowToSettings } from "@/lib/settings/rows";
-import { SETTINGS_UNAVAILABLE, type GetSettingsResult, type SaveSettingsResult, type Settings } from "@/lib/settings/types";
+import { SETTINGS_COLUMNS, rowToSettings, toSettingsRow } from "@/lib/settings/rows";
+import type { GetSettingsResult, SaveSettingsResult, Settings } from "@/lib/settings/types";
 import { createClient } from "@/lib/supabase/server";
 
 // Server Actions for the daily limits (contract in src/lib/settings/types.ts).
@@ -19,8 +20,19 @@ export async function getSettings(): Promise<GetSettingsResult> {
   return { ok: true, settings: rowToSettings(data) };
 }
 
-// PLACEHOLDER until saving is in: answers that settings are not available.
+// Checks and saves both limits (null = no limit) and returns what was stored.
+// The first save creates the row, later ones update it.
 export async function saveSettings(input: Settings): Promise<SaveSettingsResult> {
-  void input;
-  return { ok: false, message: SETTINGS_UNAVAILABLE };
+  const parsed = parseSettings(input);
+  if (!parsed.ok) return { ok: false, message: INVALID_SETTINGS, fieldErrors: parsed.errors };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_settings")
+    .upsert(toSettingsRow(parsed.value), { onConflict: "user_id" })
+    .select(SETTINGS_COLUMNS)
+    .single();
+  if (error) return { ok: false, message: settingsDbErrorMessage(error, "save") };
+
+  return { ok: true, settings: rowToSettings(data) };
 }
