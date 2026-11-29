@@ -1,4 +1,5 @@
 import BottomNav from "@/components/BottomNav";
+import Logo from "@/components/Logo";
 import IntakeErrorBanner from "@/components/IntakeErrorBanner";
 import SettingsLink from "@/components/SettingsLink";
 import SignOutButton from "@/components/SignOutButton";
@@ -10,7 +11,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}>StimTracker</span>
+          <span className={styles.brand}>
+            <Logo size={28} />
+            StimTracker
+          </span>
           <div className={styles.actions}>
             <ThemeToggle />
             <SettingsLink />

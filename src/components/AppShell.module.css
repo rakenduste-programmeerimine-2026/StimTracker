@@ -16,6 +16,9 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -0.02em;
