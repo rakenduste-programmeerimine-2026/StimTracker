@@ -23,10 +23,6 @@ export type SettingsFailure = {
 export type GetSettingsResult = { ok: true; settings: Settings } | SettingsFailure;
 export type SaveSettingsResult = { ok: true; settings: Settings } | SettingsFailure;
 
-// What the placeholder actions answer until the backend (#34) is in.
-// ("use server" files may only export async functions, so it lives here.)
-export const SETTINGS_UNAVAILABLE = "Päevalimiidi salvestamine pole veel valmis.";
-
 export const NO_LIMITS: Settings = { caffeineLimitMg: null, nicotineLimitMg: null };
 
 // Allowed values, the same as the checks on the user_settings table.
