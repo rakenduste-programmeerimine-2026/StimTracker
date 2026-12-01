@@ -115,3 +115,28 @@
   opacity: 0.7;
   cursor: progress;
 }
+
+/* A further part of the settings page, e.g. the password. The offset keeps
+   the heading clear of the sticky header when the reset link jumps here. */
+.section {
+  margin-top: 32px;
+  scroll-margin-top: 88px;
+}
+
+.subtitle {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* A label without the substance colour dot. */
+.plainLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.wide {
+  width: 100%;
+}
