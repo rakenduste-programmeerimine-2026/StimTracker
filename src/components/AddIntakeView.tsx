@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import IntakeForm from "@/components/IntakeForm";
 import PresetButtons from "@/components/PresetButtons";
+import RecentPicks from "@/components/RecentPicks";
 import { formatMg } from "@/lib/intake/labels";
+import { useRecentPicks, type RecentPick } from "@/lib/intake/recent";
 import { addIntake, removeIntake } from "@/lib/intake/store";
 import type { Intake, NewIntake } from "@/lib/intake/types";
 import styles from "./AddIntakeView.module.css";
@@ -13,6 +15,7 @@ const TOAST_MS = 5000;
 export default function AddIntakeView() {
   const [lastAdded, setLastAdded] = useState<Intake | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [recent, remember] = useRecentPicks();
 
   useEffect(() => {
     if (!lastAdded) return;
@@ -23,7 +26,14 @@ export default function AddIntakeView() {
   async function add(input: NewIntake) {
     const saved = await addIntake(input);
     // On failure the store shows an error banner instead.
-    if (saved) setLastAdded(saved);
+    if (!saved) return;
+    setLastAdded(saved);
+    // Presets are skipped (they have their own buttons), hand-made amounts are kept.
+    remember({ substance: saved.substance, amountMg: saved.amountMg, label: saved.label });
+  }
+
+  function addAgain(pick: RecentPick) {
+    void add({ ...pick, takenAt: new Date().toISOString() });
   }
 
   function undo() {
@@ -34,6 +44,8 @@ export default function AddIntakeView() {
   return (
     <>
       <h1 className={styles.title}>Lisa</h1>
+
+      <RecentPicks picks={recent} onPick={addAgain} />
 
       <PresetButtons
         onPick={(preset) =>
