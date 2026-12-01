@@ -12,6 +12,7 @@ const auth = {
   resetPasswordForEmail: vi.fn<(email: string) => Promise<AuthResult>>(async () => ({ data: {}, error: null })),
   getClaims: vi.fn(async (): Promise<ClaimsResult> => ({ data: { claims: { sub: "user-1" } }, error: null })),
   updateUser: vi.fn<(attributes: unknown) => Promise<AuthResult>>(async () => ({ data: {}, error: null })),
+  signOut: vi.fn<(options: unknown) => Promise<AuthResult>>(async () => ({ error: null })),
 };
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
 
@@ -97,5 +98,28 @@ describe("updatePassword", () => {
     const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
 
     expect(state).toEqual({ ok: false, message: "Uus parool peab olema vanast erinev." });
+  });
+
+  it("signs out the other devices after the change", async () => {
+    await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "others" });
+  });
+
+  it("does not sign out anywhere when the change failed", async () => {
+    auth.updateUser.mockResolvedValueOnce({ error: { status: 500, message: "database is down" } });
+
+    await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("still reports success when signing out the others fails", async () => {
+    auth.signOut.mockResolvedValueOnce({ error: { status: 500, message: "network error" } });
+
+    const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(state).toEqual({ ok: true, message: PASSWORD_CHANGED });
+    expect(console.error).toHaveBeenCalledWith("[auth] sign out other devices failed", undefined, 500, "network error");
   });
 });

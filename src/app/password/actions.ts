@@ -12,7 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 //     Supabase e-mails a link that opens /auth/confirm (type=recovery),
 //     which signs the user in and opens the new password form.
 //   updatePassword — form fields: password, confirmPassword
-//     Sets a new password for the signed-in user.
+//     Sets a new password for the signed-in user and signs out their other
+//     devices.
 
 export async function requestPasswordReset(_prev: ActionState<"email">, formData: FormData): Promise<ActionState<"email">> {
   const parsed = parseResetRequest({ email: formData.get("email") });
@@ -42,6 +43,12 @@ export async function updatePassword(
 
   const { error } = await supabase.auth.updateUser({ password: parsed.value.password });
   if (error) return { ok: false, message: authErrorMessage(error, "password update") };
+
+  // Whoever knew the old password (or still has a phone signed in) is
+  // signed out everywhere else; this device stays signed in. The password
+  // is already changed, so a failure here is only logged.
+  const signOut = await supabase.auth.signOut({ scope: "others" });
+  if (signOut.error) authErrorMessage(signOut.error, "sign out other devices");
 
   return { ok: true, message: PASSWORD_CHANGED };
 }
