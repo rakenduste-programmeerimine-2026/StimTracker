@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, parseSignIn, parseSignUp } from "@/lib/auth/validation";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, parseResetRequest, parseSignIn, parseSignUp } from "@/lib/auth/validation";
 
 describe("parseSignIn", () => {
   it("trims and lowercases the e-mail and keeps the password as typed", () => {
@@ -58,5 +58,23 @@ describe("parseSignUp", () => {
     const result = parseSignUp({ email: "not an email", password: "" });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["email", "password"]);
+  });
+});
+
+describe("parseResetRequest", () => {
+  it("cleans up the e-mail like sign-in does", () => {
+    expect(parseResetRequest({ email: "  Mari@Example.COM " })).toEqual({ ok: true, value: { email: "mari@example.com" } });
+  });
+
+  it("reports an empty or malformed e-mail", () => {
+    expect(parseResetRequest({ email: "" })).toEqual({ ok: false, errors: { email: "Sisesta e-posti aadress." } });
+    expect(parseResetRequest({ email: "mari@" })).toEqual({
+      ok: false,
+      errors: { email: "E-posti aadress ei ole õiges vormingus." },
+    });
+  });
+
+  it("treats a missing field as empty", () => {
+    expect(parseResetRequest({}).ok).toBe(false);
   });
 });

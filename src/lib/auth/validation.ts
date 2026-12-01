@@ -50,3 +50,13 @@ export function parseSignUp(form: { email?: FormDataEntryValue | null; password?
 
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: { email, password } };
 }
+
+// The "forgot password" form only asks for the e-mail address.
+export type ResetRequest = { email: string };
+export type ResetRequestResult = { ok: true; value: ResetRequest } | { ok: false; errors: Pick<CredentialErrors, "email"> };
+
+export function parseResetRequest(form: { email?: FormDataEntryValue | null }): ResetRequestResult {
+  const errors: CredentialErrors = {};
+  const email = validateEmail(text(form.email), errors);
+  return errors.email ? { ok: false, errors: { email: errors.email } } : { ok: true, value: { email } };
+}
