@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SleepHint from "@/components/SleepHint";
 import SubstanceCard from "@/components/SubstanceCard";
 import { useNow } from "@/lib/hooks/useNow";
 import { loadIntakes, useIntakes } from "@/lib/intake/store";
@@ -34,6 +35,7 @@ export default function TodayView(props: Props) {
 
   const summaries = summarizeToday(intakes, now);
   const nothingToday = status === "ready" && summaries.every((s) => s.count === 0);
+  const caffeine = summaries.find((s) => s.substance === "caffeine");
 
   return (
     <>
@@ -62,6 +64,8 @@ export default function TodayView(props: Props) {
           <SubstanceCard key={summary.substance} summary={summary} limitMg={limitFor(settings, summary.substance)} />
         ))}
       </div>
+
+      {caffeine && caffeine.count > 0 && <SleepHint remainingMg={caffeine.remainingMg} now={now} />}
 
       {nothingToday && (
         <div className={styles.empty}>

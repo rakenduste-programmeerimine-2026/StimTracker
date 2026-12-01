@@ -69,4 +69,21 @@ describe("TodayView", () => {
     const nicotine = screen.getByRole("article", { name: "Nikotiin" });
     expect(within(nicotine).queryByRole("meter", { name: /päevalimiidist/ })).toBeNull();
   });
+
+  it("says when the caffeine will be low enough for sleep", () => {
+    // 160 mg in the body at 15:00 -> 50 mg after 5 * log2(3.2) h = 8 h 23 min
+    render(<TodayView intakes={[intake("caffeine", 160, 10), intake("caffeine", 80, 15)]} now={now} />);
+    expect(screen.getByRole("heading", { name: "Uneks valmis kell 23:25" })).toBeTruthy();
+  });
+
+  it("says caffeine is already low", () => {
+    render(<TodayView intakes={[intake("caffeine", 40, 9)]} now={now} />);
+    expect(screen.getByRole("heading", { name: "Uneks valmis" })).toBeTruthy();
+    expect(screen.getByText(/see ei tohiks und segada/)).toBeTruthy();
+  });
+
+  it("does not talk about sleep without caffeine today", () => {
+    render(<TodayView intakes={[intake("nicotine", 3, 12)]} now={now} />);
+    expect(screen.queryByRole("heading", { name: /Uneks valmis/ })).toBeNull();
+  });
 });

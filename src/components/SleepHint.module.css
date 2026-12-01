@@ -1,0 +1,28 @@
+.hint {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--caffeine);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
