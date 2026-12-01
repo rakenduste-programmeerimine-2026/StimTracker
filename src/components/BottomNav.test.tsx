@@ -8,11 +8,13 @@ vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
 afterEach(cleanup);
 
 describe("BottomNav", () => {
-  it("links to all three pages", () => {
+  it("links to all pages with the add button in the middle", () => {
     render(<BottomNav />);
-    expect(screen.getByRole("link", { name: "Täna" }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("link", { name: "Lisa" }).getAttribute("href")).toBe("/add");
-    expect(screen.getByRole("link", { name: "Ajalugu" }).getAttribute("href")).toBe("/history");
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/stats", "/add", "/history", "/settings"]);
+    expect(links[2].textContent).toBe("Lisa");
+    expect(screen.getByRole("link", { name: "Nädal" }).getAttribute("href")).toBe("/stats");
+    expect(screen.getByRole("link", { name: "Seaded" }).getAttribute("href")).toBe("/settings");
   });
 
   it("marks only the current page as active", () => {

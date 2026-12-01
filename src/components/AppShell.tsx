@@ -1,7 +1,6 @@
 import BottomNav from "@/components/BottomNav";
 import Logo from "@/components/Logo";
 import IntakeErrorBanner from "@/components/IntakeErrorBanner";
-import SettingsLink from "@/components/SettingsLink";
 import SignOutButton from "@/components/SignOutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import styles from "./AppShell.module.css";
@@ -17,7 +16,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </span>
           <div className={styles.actions}>
             <ThemeToggle />
-            <SettingsLink />
             <SignOutButton />
           </div>
         </div>
