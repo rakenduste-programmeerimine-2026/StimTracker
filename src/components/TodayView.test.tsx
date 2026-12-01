@@ -86,4 +86,17 @@ describe("TodayView", () => {
     render(<TodayView intakes={[intake("nicotine", 3, 12)]} now={now} />);
     expect(screen.queryByRole("heading", { name: /Uneks valmis/ })).toBeNull();
   });
+
+  it("draws the day only for substances taken today", () => {
+    render(<TodayView intakes={[intake("caffeine", 100, 9)]} now={now} />);
+    const section = screen.getByRole("region", { name: "Päeva jooksul" });
+    const charts = within(section).getAllByRole("img");
+    expect(charts).toHaveLength(1);
+    expect(charts[0].getAttribute("aria-label")).toMatch(/^Kofeiin kehas täna/);
+  });
+
+  it("draws nothing on an empty day", () => {
+    render(<TodayView intakes={[]} now={now} />);
+    expect(screen.queryByRole("region", { name: "Päeva jooksul" })).toBeNull();
+  });
 });
