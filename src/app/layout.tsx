@@ -5,6 +5,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "StimTracker",
   description: "Kofeiini ja nikotiini jälgija",
+  // Opened from the iPhone home screen: full screen, with this name.
+  appleWebApp: { capable: true, title: "StimTracker", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
