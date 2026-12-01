@@ -106,6 +106,22 @@ describe("signUp", () => {
     expect(auth.signUp).toHaveBeenCalledWith({ email: "mari@example.com", password: "long enough" });
   });
 
+  it("goes back to the page the user wanted", async () => {
+    const to = await redirectOf(
+      signUp(initialActionState, form({ email: "mari@example.com", password: "long enough", next: "/stats" })),
+    );
+
+    expect(to).toBe("/stats");
+  });
+
+  it("never follows a return page on another site", async () => {
+    const to = await redirectOf(
+      signUp(initialActionState, form({ email: "mari@example.com", password: "long enough", next: "//evil.example" })),
+    );
+
+    expect(to).toBe("/");
+  });
+
   it("asks to confirm the e-mail when there is no session yet", async () => {
     auth.signUp.mockResolvedValueOnce({ data: { session: null, user: {} }, error: null });
 

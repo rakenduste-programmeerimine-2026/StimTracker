@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/next";
+import { LOGIN_PATH } from "@/lib/auth/routes";
 import { parseSignIn, parseSignUp, type CredentialField } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 // form fields: email, password, and optionally next (a hidden field with the
 // page from /login?next=..., so the user gets back to it).
 //   success of signIn → redirect to next, or "/"
-//   success of signUp → redirect to "/", or a message to confirm the e-mail
+//   success of signUp → redirect to next, or "/", or a message to confirm
+//                       the e-mail
 //   signOut           → redirect to "/login"
 
 export async function signIn(_prev: ActionState<CredentialField>, formData: FormData): Promise<ActionState<CredentialField>> {
@@ -42,7 +44,7 @@ export async function signUp(_prev: ActionState<CredentialField>, formData: Form
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(safeNextPath(formData.get(NEXT_PARAM)));
 }
 
 export async function signOut(): Promise<void> {
@@ -53,5 +55,5 @@ export async function signOut(): Promise<void> {
   if (error) authErrorMessage(error, "sign out");
 
   revalidatePath("/", "layout");
-  redirect("/login");
+  redirect(LOGIN_PATH);
 }
