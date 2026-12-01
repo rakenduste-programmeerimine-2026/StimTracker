@@ -1,17 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { initialActionState } from "@/lib/action-state";
-import { RESET_LINK_SENT } from "@/lib/auth/password";
+import { PASSWORD_CHANGED, PASSWORD_NEEDS_SIGN_IN, RESET_LINK_SENT } from "@/lib/auth/password";
 
 // --- Mock: Supabase Auth ----------------------------------------------------
 
 type AuthResult = { data?: unknown; error: { code?: string; status?: number; message: string } | null };
 
+type ClaimsResult = { data: { claims: { sub: string } } | null; error: null };
+
 const auth = {
   resetPasswordForEmail: vi.fn<(email: string) => Promise<AuthResult>>(async () => ({ data: {}, error: null })),
+  getClaims: vi.fn(async (): Promise<ClaimsResult> => ({ data: { claims: { sub: "user-1" } }, error: null })),
+  updateUser: vi.fn<(attributes: unknown) => Promise<AuthResult>>(async () => ({ data: {}, error: null })),
 };
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
 
-const { requestPasswordReset } = await import("@/app/password/actions");
+const { requestPasswordReset, updatePassword } = await import("@/app/password/actions");
 
 // --- Helpers -----------------------------------------------------------------
 
@@ -55,5 +59,43 @@ describe("requestPasswordReset", () => {
     const state = await requestPasswordReset(initialActionState, form({ email: "mari@example.com" }));
 
     expect(state).toEqual({ ok: false, message: "Liiga palju kirju saadetud. Proovi mõne minuti pärast uuesti." });
+  });
+});
+
+describe("updatePassword", () => {
+  const strong = "correct horse";
+
+  it("sets the new password for the signed-in user", async () => {
+    const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(state).toEqual({ ok: true, message: PASSWORD_CHANGED });
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: strong });
+  });
+
+  it("returns field errors without calling Supabase", async () => {
+    const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: "typo" }));
+
+    expect(state).toEqual({ ok: false, fieldErrors: { confirmPassword: "Paroolid ei ole samad." } });
+    expect(auth.getClaims).not.toHaveBeenCalled();
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("asks a signed-out user to sign in or ask for a new link", async () => {
+    auth.getClaims.mockResolvedValueOnce({ data: null, error: null });
+
+    const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(state).toEqual({ ok: false, message: PASSWORD_NEEDS_SIGN_IN });
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("explains when the new password is the old one", async () => {
+    auth.updateUser.mockResolvedValueOnce({
+      error: { code: "same_password", status: 422, message: "New password should be different from the old password." },
+    });
+
+    const state = await updatePassword(initialActionState, form({ password: strong, confirmPassword: strong }));
+
+    expect(state).toEqual({ ok: false, message: "Uus parool peab olema vanast erinev." });
   });
 });

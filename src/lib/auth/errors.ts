@@ -14,6 +14,10 @@ const MESSAGES: Record<string, string> = {
   signup_disabled: "Uute kontode loomine on praegu suletud.",
   over_request_rate_limit: "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
   over_email_send_rate_limit: "Liiga palju kirju saadetud. Proovi mõne minuti pärast uuesti.",
+  same_password: "Uus parool peab olema vanast erinev.",
+  reauthentication_needed: "Turvalisuse huvides logi uuesti sisse ja muuda siis parooli.",
+  session_not_found: "Sessioon on aegunud. Logi uuesti sisse.",
+  session_expired: "Sessioon on aegunud. Logi uuesti sisse.",
 };
 
 export function authErrorMessage(error: AuthErrorLike, context: string): string {
