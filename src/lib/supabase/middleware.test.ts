@@ -87,10 +87,16 @@ describe("updateSession redirects", () => {
     session.signedIn = false;
   });
 
-  it("sends a signed-out user from an app page to /login", async () => {
+  it("sends a signed-out user from an app page to /login and keeps the page in ?next=", async () => {
     const response = await updateSession(request(undefined, "/history?day=today"));
 
     expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login?next=%2Fhistory%3Fday%3Dtoday");
+  });
+
+  it("leaves out ?next= for the Today page, where login goes anyway", async () => {
+    const response = await updateSession(request(undefined, "/"));
+
     expect(response.headers.get("location")).toBe("http://localhost:3000/login");
   });
 
@@ -136,7 +142,7 @@ describe("updateSession redirects", () => {
 
     const response = await updateSession(request("sb-access=expired", "/add"));
 
-    expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login?next=%2Fadd");
     expect(response.cookies.get("sb-access")?.value).toBe("");
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("expires")).toBe("0");
