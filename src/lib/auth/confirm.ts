@@ -1,5 +1,5 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { HOME_PATH } from "@/lib/auth/routes";
+import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
 
 // The links in Supabase's e-mails (confirm the account, reset the password,
 // confirm a new e-mail address) open /auth/confirm in this app. This file
@@ -38,3 +38,7 @@ export const NEW_PASSWORD_PATH = "/settings#password";
 export function confirmDestination(type: LinkType): string {
   return type === "recovery" ? NEW_PASSWORD_PATH : HOME_PATH;
 }
+
+// Where a link that did not work sends the user. The login page can read
+// `link` and say what happened.
+export const LINK_FAILED_PATH = `${LOGIN_PATH}?link=invalid`;
