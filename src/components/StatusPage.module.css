@@ -1,0 +1,58 @@
+.page {
+  max-width: 420px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 16vh 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo {
+  margin-bottom: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+}
+
+.text {
+  margin: 10px 0 28px;
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.home,
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  border-radius: 16px;
+  font-weight: 750;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.home {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.primary {
+  border: 0;
+  background: linear-gradient(135deg, var(--caffeine), var(--nicotine));
+  color: var(--on-accent);
+  cursor: pointer;
+}
