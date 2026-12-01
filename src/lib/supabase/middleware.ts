@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { redirectFor } from "@/lib/auth/routes";
+import { NEXT_PARAM, safeNextPath } from "@/lib/auth/next";
+import { HOME_PATH, LOGIN_PATH, redirectFor } from "@/lib/auth/routes";
 import { readSupabaseEnv } from "@/lib/supabase/env";
 import type { Database } from "@/types/database.types";
 
@@ -45,7 +46,23 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     isServerAction: request.headers.has("next-action"),
   });
   if (!target) return response;
-  return redirectWithSession(request, response, target);
+  if (target === HOME_PATH) {
+    // A signed-in user on /login?next=... (e.g. signed in on another tab)
+    // goes straight to the page they wanted.
+    const next = new URL(safeNextPath(request.nextUrl.searchParams.get(NEXT_PARAM)), request.nextUrl.origin);
+    return redirectWithSession(request, response, next.pathname, next.search);
+  }
+  return redirectWithSession(request, response, target, returnSearch(request, target));
+}
+
+// A signed-out user sent to /login keeps the page they wanted in ?next=,
+// so signing in can bring them back (checked by safeNextPath in
+// src/lib/auth/next.ts). The Today page is where login goes anyway.
+function returnSearch(request: NextRequest, target: string): string {
+  if (target !== LOGIN_PATH) return "";
+  const { pathname, search } = request.nextUrl;
+  if (pathname === HOME_PATH) return "";
+  return `?${new URLSearchParams({ [NEXT_PARAM]: `${pathname}${search}` })}`;
 }
 
 // Headers @supabase/ssr sets so that no cache keeps a session token.
@@ -53,10 +70,10 @@ const NO_CACHE_HEADERS = ["cache-control", "expires", "pragma"];
 
 // A redirect is a new response, so the refreshed session cookies and the
 // no-cache headers have to be copied onto it, or the browser loses them.
-function redirectWithSession(request: NextRequest, response: NextResponse, pathname: string): NextResponse {
+function redirectWithSession(request: NextRequest, response: NextResponse, pathname: string, search = ""): NextResponse {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
-  url.search = "";
+  url.search = search;
 
   const redirect = NextResponse.redirect(url);
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

@@ -63,6 +63,21 @@ describe("signIn", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
+  it("goes back to the page the user wanted", async () => {
+    const to = await redirectOf(
+      signIn(initialActionState, form({ email: "mari@example.com", password: "secret", next: "/history?day=today" })),
+    );
+
+    expect(to).toBe("/history?day=today");
+  });
+
+  it("never follows a return page on another site", async () => {
+    for (const next of ["https://evil.example", "//evil.example", "/login"]) {
+      const to = await redirectOf(signIn(initialActionState, form({ email: "mari@example.com", password: "secret", next })));
+      expect(to, next).toBe("/");
+    }
+  });
+
   it("returns field errors without calling Supabase", async () => {
     const state = await signIn(initialActionState, form({ email: "", password: "" }));
 
@@ -89,6 +104,22 @@ describe("signUp", () => {
 
     expect(to).toBe("/");
     expect(auth.signUp).toHaveBeenCalledWith({ email: "mari@example.com", password: "long enough" });
+  });
+
+  it("goes back to the page the user wanted", async () => {
+    const to = await redirectOf(
+      signUp(initialActionState, form({ email: "mari@example.com", password: "long enough", next: "/stats" })),
+    );
+
+    expect(to).toBe("/stats");
+  });
+
+  it("never follows a return page on another site", async () => {
+    const to = await redirectOf(
+      signUp(initialActionState, form({ email: "mari@example.com", password: "long enough", next: "//evil.example" })),
+    );
+
+    expect(to).toBe("/");
   });
 
   it("asks to confirm the e-mail when there is no session yet", async () => {
