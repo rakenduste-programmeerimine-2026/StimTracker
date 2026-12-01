@@ -18,7 +18,9 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
   const percent = remainingShare === null ? 0 : Math.round(remainingShare * 100);
   // Text that sits on top of the solid level switches to the contrast colour.
   // The reading is near the top, so only an almost full level covers it.
-  const gaugeClass = [styles.gauge, percent >= 92 && styles.readingOnFill, percent >= 70 && styles.captionOnFill, percent >= 14 && styles.nameOnFill]
+  // The name sits at the bottom (14–39 px of the 300 px gauge): it switches
+  // once the level covers half of it, about 9%.
+  const gaugeClass = [styles.gauge, percent >= 92 && styles.readingOnFill, percent >= 70 && styles.captionOnFill, percent >= 9 && styles.nameOnFill]
     .filter(Boolean)
     .join(" ");
 
