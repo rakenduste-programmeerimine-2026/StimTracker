@@ -63,6 +63,21 @@ describe("signIn", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
+  it("goes back to the page the user wanted", async () => {
+    const to = await redirectOf(
+      signIn(initialActionState, form({ email: "mari@example.com", password: "secret", next: "/history?day=today" })),
+    );
+
+    expect(to).toBe("/history?day=today");
+  });
+
+  it("never follows a return page on another site", async () => {
+    for (const next of ["https://evil.example", "//evil.example", "/login"]) {
+      const to = await redirectOf(signIn(initialActionState, form({ email: "mari@example.com", password: "secret", next })));
+      expect(to, next).toBe("/");
+    }
+  });
+
   it("returns field errors without calling Supabase", async () => {
     const state = await signIn(initialActionState, form({ email: "", password: "" }));
 
