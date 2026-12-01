@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_PATH, LOGIN_PATH, isPublicPath, redirectFor } from "@/lib/auth/routes";
+import { HOME_PATH, LOGIN_PATH, isOpenPath, isPublicPath, redirectFor } from "@/lib/auth/routes";
 
 const get = (pathname: string, signedIn: boolean) => redirectFor({ pathname, signedIn, isServerAction: false });
 
@@ -41,5 +41,25 @@ describe("redirectFor", () => {
   it("never redirects a Server Action call", () => {
     expect(redirectFor({ pathname: "/", signedIn: false, isServerAction: true })).toBeNull();
     expect(redirectFor({ pathname: "/login", signedIn: true, isServerAction: true })).toBeNull();
+  });
+});
+
+describe("isOpenPath", () => {
+  it("treats the e-mail link route as open", () => {
+    expect(isOpenPath("/auth/confirm")).toBe(true);
+  });
+
+  it("does not open other pages", () => {
+    for (const path of ["/", "/login", "/auth", "/auth/confirmx", "/settings"]) expect(isOpenPath(path)).toBe(false);
+  });
+});
+
+describe("redirectFor on the e-mail link route", () => {
+  it("lets a signed-out user follow the link", () => {
+    expect(get("/auth/confirm", false)).toBeNull();
+  });
+
+  it("lets a signed-in user follow the link too", () => {
+    expect(get("/auth/confirm", true)).toBeNull();
   });
 });
