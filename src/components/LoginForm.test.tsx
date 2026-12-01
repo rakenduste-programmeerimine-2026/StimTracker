@@ -102,4 +102,12 @@ describe("LoginForm", () => {
     await fillAndSubmit("mari@example.com", "secret12", "Logi sisse");
     expect(actions.signIn.mock.calls[0][1].has("next")).toBe(false);
   });
+
+  it("links to the forgotten password page when logging in, not when creating an account", async () => {
+    render(<LoginForm />);
+    expect(screen.getByRole("link", { name: "Unustasid parooli?" }).getAttribute("href")).toBe("/login/forgot");
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Loo konto" }));
+    expect(screen.queryByRole("link", { name: "Unustasid parooli?" })).toBeNull();
+  });
 });

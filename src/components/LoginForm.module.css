@@ -96,3 +96,11 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+.forgot {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--muted);
+}

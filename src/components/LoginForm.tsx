@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
 import { signIn, signUp } from "@/app/login/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
@@ -13,6 +14,7 @@ import styles from "./LoginForm.module.css";
 type Mode = "signIn" | "signUp";
 
 const ACTIONS = { signIn, signUp };
+const FORGOT_PASSWORD_PATH = "/login/forgot";
 const SUBMIT_LABEL: Record<Mode, string> = { signIn: "Logi sisse", signUp: "Loo konto" };
 
 // Login page form: one tab for logging in, one for creating an account.
@@ -105,6 +107,11 @@ function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
         {fieldError("password")}
         {mode === "signUp" && !errors.password && (
           <p className={styles.hint}>Vähemalt {MIN_PASSWORD_LENGTH} märki.</p>
+        )}
+        {mode === "signIn" && (
+          <Link className={styles.forgot} href={FORGOT_PASSWORD_PATH}>
+            Unustasid parooli?
+          </Link>
         )}
       </div>
 
