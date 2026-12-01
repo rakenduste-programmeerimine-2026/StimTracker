@@ -40,3 +40,12 @@
   font-size: 1.05rem;
   max-width: 32ch;
 }
+
+/* Why the user landed here, e.g. after an expired e-mail link. */
+.notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--caffeine) 45%, transparent);
+  background: color-mix(in srgb, var(--caffeine) 14%, transparent);
+}
