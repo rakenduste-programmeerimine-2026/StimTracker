@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmDestination, parseConfirmLink } from "@/lib/auth/confirm";
+import { confirmDestination, linkFailedPath, parseConfirmLink } from "@/lib/auth/confirm";
 
 const HASH = "0123456789abcdef0123456789abcdef0123456789abcdef01234567";
 
@@ -49,5 +49,17 @@ describe("confirmDestination", () => {
     for (const type of ["signup", "email", "email_change"] as const) {
       expect(confirmDestination(type)).toBe("/");
     }
+  });
+});
+
+describe("linkFailedPath", () => {
+  it("says expired for links that were valid once", () => {
+    expect(linkFailedPath({ code: "otp_expired" })).toBe("/login?link=expired");
+    expect(linkFailedPath({ code: "flow_state_expired" })).toBe("/login?link=expired");
+  });
+
+  it("says invalid for everything else", () => {
+    expect(linkFailedPath({ code: "bad_jwt" })).toBe("/login?link=invalid");
+    expect(linkFailedPath({})).toBe("/login?link=invalid");
   });
 });

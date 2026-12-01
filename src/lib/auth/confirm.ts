@@ -40,5 +40,14 @@ export function confirmDestination(type: LinkType): string {
 }
 
 // Where a link that did not work sends the user. The login page can read
-// `link` and say what happened.
+// `link` and say what happened: an old link needs a new e-mail, a broken
+// one was probably copied wrong.
 export const LINK_FAILED_PATH = `${LOGIN_PATH}?link=invalid`;
+export const LINK_EXPIRED_PATH = `${LOGIN_PATH}?link=expired`;
+
+// Supabase Auth error codes for a link that was valid once.
+const EXPIRED_CODES = ["otp_expired", "flow_state_expired"];
+
+export function linkFailedPath(error: { code?: string }): string {
+  return error.code && EXPIRED_CODES.includes(error.code) ? LINK_EXPIRED_PATH : LINK_FAILED_PATH;
+}

@@ -66,17 +66,23 @@ describe("GET /auth/confirm with a token hash", () => {
     expect(auth.verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("sends a link Supabase refuses back to the login page and logs why", async () => {
+  it("tells an expired link apart and logs why it failed", async () => {
     auth.verifyOtp.mockResolvedValueOnce({
       error: { code: "otp_expired", status: 403, message: "Email link is invalid or has expired" },
     });
 
-    expect(await follow(`token_hash=${HASH}&type=signup`)).toBe("/login?link=invalid");
+    expect(await follow(`token_hash=${HASH}&type=signup`)).toBe("/login?link=expired");
     expect(console.error).toHaveBeenCalledWith(
       "[auth] confirm link failed",
       "otp_expired",
       403,
       "Email link is invalid or has expired",
     );
+  });
+
+  it("sends any other refused link back as invalid", async () => {
+    auth.verifyOtp.mockResolvedValueOnce({ error: { status: 500, message: "database is down" } });
+
+    expect(await follow(`token_hash=${HASH}&type=email_change`)).toBe("/login?link=invalid");
   });
 });
