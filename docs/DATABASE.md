@@ -78,7 +78,22 @@ Kasutaja seaded, üks rida kasutaja kohta. Praegu ainult valikulised päevalimii
 | intakes | sisseloginud kasutaja | loeb, lisab ja kustutab **ainult enda** ridu; muuta ei saa (`42501`) — vale rida kustutatakse ja lisatakse uuesti |
 | user_settings | sisseloginud kasutaja | loeb, loob ja muudab **ainult enda** rida; kustutada ei saa (`42501`) — limiidi eemaldamiseks pane see `null`-iks |
 
+| konto | sisseloginud kasutaja | kustutab **ainult enda** konto koos kõigi andmetega funktsiooniga `delete_my_account()`; `anon` ei saa seda kutsuda (`42501`) |
+
 RLS-i ei pea koodis üle kontrollima: võõrad read lihtsalt ei tule päringus kaasa ja võõra rea kustutamine ei mõjuta midagi.
+
+Test `05_rls_everywhere` kontrollib, et igal `public` skeemi tabelil on RLS sees ja `anon`-il pole ühelegi tabelile õigusi. Uus tabel ilma RLS-ita paneb CI punaseks.
+
+## Konto kustutamine
+
+Rakendusel on ainult publishable võti, millega `auth.users` tabelit muuta ei saa. Seepärast teeb seda andmebaasi funktsioon `public.delete_my_account()` (`security definer`). See kustutab ainult kutsuja enda konto — id tuleb sessioonist, mitte argumendist. Tarbimised ja seaded kustuvad kaasa (`on delete cascade`).
+
+```ts
+const { error } = await supabase.rpc('delete_my_account');
+if (!error) await supabase.auth.signOut(); // sessioon kehtiks muidu kuni aegumiseni
+```
+
+Pärast kustutamist on kõik kasutaja andmed läinud; tagasi neid ei saa. Kasutajaliides peab enne küsima kinnitust.
 
 ## Vead
 
