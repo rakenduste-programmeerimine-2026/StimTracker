@@ -37,16 +37,20 @@ export function parseSignIn(form: { email?: FormDataEntryValue | null; password?
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: { email, password } };
 }
 
+// Rules for a password someone chooses now (sign-up or a new password).
+function newPasswordError(password: string): string | null {
+  if (password === "") return "Sisesta parool.";
+  if (password.length < MIN_PASSWORD_LENGTH) return `Parool peab olema vähemalt ${MIN_PASSWORD_LENGTH} märki.`;
+  if (password.length > MAX_PASSWORD_LENGTH) return `Parool võib olla kuni ${MAX_PASSWORD_LENGTH} märki.`;
+  return null;
+}
+
 export function parseSignUp(form: { email?: FormDataEntryValue | null; password?: FormDataEntryValue | null }): CredentialsResult {
   const errors: CredentialErrors = {};
   const email = validateEmail(text(form.email), errors);
   const password = text(form.password);
-  if (password === "") errors.password = "Sisesta parool.";
-  else if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `Parool peab olema vähemalt ${MIN_PASSWORD_LENGTH} märki.`;
-  } else if (password.length > MAX_PASSWORD_LENGTH) {
-    errors.password = `Parool võib olla kuni ${MAX_PASSWORD_LENGTH} märki.`;
-  }
+  const passwordError = newPasswordError(password);
+  if (passwordError) errors.password = passwordError;
 
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: { email, password } };
 }
@@ -59,4 +63,23 @@ export function parseResetRequest(form: { email?: FormDataEntryValue | null }): 
   const errors: CredentialErrors = {};
   const email = validateEmail(text(form.email), errors);
   return errors.email ? { ok: false, errors: { email: errors.email } } : { ok: true, value: { email } };
+}
+
+// The new password form (after a reset link, or on the settings page): the
+// password twice, so a typo does not lock the user out.
+export type NewPasswordField = "password" | "confirmPassword";
+export type NewPasswordErrors = Partial<Record<NewPasswordField, string>>;
+export type NewPasswordResult = { ok: true; value: { password: string } } | { ok: false; errors: NewPasswordErrors };
+
+export function parseNewPassword(form: {
+  password?: FormDataEntryValue | null;
+  confirmPassword?: FormDataEntryValue | null;
+}): NewPasswordResult {
+  const password = text(form.password);
+  const passwordError = newPasswordError(password);
+  if (passwordError) return { ok: false, errors: { password: passwordError } };
+  if (text(form.confirmPassword) !== password) {
+    return { ok: false, errors: { confirmPassword: "Paroolid ei ole samad." } };
+  }
+  return { ok: true, value: { password } };
 }
