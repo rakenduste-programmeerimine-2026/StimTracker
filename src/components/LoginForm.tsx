@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
 import { signIn, signUp } from "@/app/login/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
+import { NEXT_PARAM } from "@/lib/auth/next";
 import { resetIntakeStore } from "@/lib/intake/store";
 import { resetSettingsStore } from "@/lib/settings/store";
 import type { CredentialField } from "@/lib/auth/validation";
@@ -12,12 +14,15 @@ import styles from "./LoginForm.module.css";
 type Mode = "signIn" | "signUp";
 
 const ACTIONS = { signIn, signUp };
+const FORGOT_PASSWORD_PATH = "/login/forgot";
 const SUBMIT_LABEL: Record<Mode, string> = { signIn: "Logi sisse", signUp: "Loo konto" };
 
 // Login page form: one tab for logging in, one for creating an account.
 // Checking the input and talking to Supabase happens in the Server Actions
 // (src/app/login/actions.ts); this shows their messages next to the fields.
-export default function LoginForm() {
+// `next` is the page the user tried to open (/login?next=/history); the
+// actions check it and send the user there after logging in.
+export default function LoginForm({ next }: { next?: string }) {
   const [mode, setMode] = useState<Mode>("signIn");
 
   // Everyone passes this page between users (after logging out, before
@@ -37,12 +42,12 @@ export default function LoginForm() {
         ))}
       </div>
       {/* A new form per mode, so messages from the other tab do not linger. */}
-      <CredentialsForm key={mode} mode={mode} />
+      <CredentialsForm key={mode} mode={mode} next={next} />
     </>
   );
 }
 
-function CredentialsForm({ mode }: { mode: Mode }) {
+function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
   const id = useId();
   const [state, formAction, pending] = useActionState<ActionState<CredentialField>, FormData>(
     ACTIONS[mode],
@@ -69,6 +74,7 @@ function CredentialsForm({ mode }: { mode: Mode }) {
 
   return (
     <form className={styles.form} action={formAction} noValidate aria-label={SUBMIT_LABEL[mode]}>
+      {next && <input type="hidden" name={NEXT_PARAM} value={next} />}
       <div>
         <label className={styles.label} htmlFor={`${id}-email`}>
           E-post
@@ -101,6 +107,11 @@ function CredentialsForm({ mode }: { mode: Mode }) {
         {fieldError("password")}
         {mode === "signUp" && !errors.password && (
           <p className={styles.hint}>Vähemalt {MIN_PASSWORD_LENGTH} märki.</p>
+        )}
+        {mode === "signIn" && (
+          <Link className={styles.forgot} href={FORGOT_PASSWORD_PATH}>
+            Unustasid parooli?
+          </Link>
         )}
       </div>
 

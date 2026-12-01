@@ -40,3 +40,31 @@
   font-size: 1.05rem;
   max-width: 32ch;
 }
+
+/* Why the user landed here, e.g. after an expired e-mail link. */
+.notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--caffeine) 45%, transparent);
+  background: color-mix(in srgb, var(--caffeine) 14%, transparent);
+}
+
+/* Heading of the smaller pages under /login, e.g. "Unustasid parooli?". */
+.pageTitle {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+}
+
+.back {
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.back a {
+  color: var(--muted);
+  font-weight: 650;
+}

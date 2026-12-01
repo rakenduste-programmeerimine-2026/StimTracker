@@ -80,4 +80,34 @@ describe("LoginForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Loo konto", pressed: false }));
     expect(screen.queryByRole("alert")).toBeNull();
   });
+
+  it("sends the requested page along, so the user gets back to it after logging in", async () => {
+    actions.signIn.mockResolvedValue({ ok: true });
+    render(<LoginForm next="/history" />);
+    await fillAndSubmit("mari@example.com", "secret12", "Logi sisse");
+    expect(actions.signIn.mock.calls[0][1].get("next")).toBe("/history");
+  });
+
+  it("keeps the requested page when creating an account", async () => {
+    actions.signUp.mockResolvedValue({ ok: true });
+    render(<LoginForm next="/stats" />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Loo konto" }));
+    await fillAndSubmit("mari@example.com", "secret123", "Loo konto");
+    expect(actions.signUp.mock.calls[0][1].get("next")).toBe("/stats");
+  });
+
+  it("sends no page when none was requested", async () => {
+    actions.signIn.mockResolvedValue({ ok: true });
+    render(<LoginForm />);
+    await fillAndSubmit("mari@example.com", "secret12", "Logi sisse");
+    expect(actions.signIn.mock.calls[0][1].has("next")).toBe(false);
+  });
+
+  it("links to the forgotten password page when logging in, not when creating an account", async () => {
+    render(<LoginForm />);
+    expect(screen.getByRole("link", { name: "Unustasid parooli?" }).getAttribute("href")).toBe("/login/forgot");
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Loo konto" }));
+    expect(screen.queryByRole("link", { name: "Unustasid parooli?" })).toBeNull();
+  });
 });
