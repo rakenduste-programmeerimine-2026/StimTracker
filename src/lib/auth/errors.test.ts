@@ -15,6 +15,16 @@ describe("authErrorMessage", () => {
     );
   });
 
+  it("translates the errors of a password change", () => {
+    expect(authErrorMessage({ code: "same_password", status: 422, message: "New password should be different" }, "update")).toBe(
+      "Uus parool peab olema vanast erinev.",
+    );
+    expect(authErrorMessage({ code: "reauthentication_needed", message: "Reauthentication needed" }, "update")).toMatch(
+      /logi uuesti sisse/,
+    );
+    expect(authErrorMessage({ code: "session_not_found", message: "Session not found" }, "update")).toMatch(/aegunud/);
+  });
+
   it("treats HTTP 429 without a known code as too many attempts", () => {
     expect(authErrorMessage({ status: 429, message: "Too many requests" }, "sign in")).toMatch(/Liiga palju katseid/);
   });

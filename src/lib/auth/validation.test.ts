@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, parseSignIn, parseSignUp } from "@/lib/auth/validation";
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  parseNewPassword,
+  parseResetRequest,
+  parseSignIn,
+  parseSignUp,
+} from "@/lib/auth/validation";
 
 describe("parseSignIn", () => {
   it("trims and lowercases the e-mail and keeps the password as typed", () => {
@@ -58,5 +65,63 @@ describe("parseSignUp", () => {
     const result = parseSignUp({ email: "not an email", password: "" });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["email", "password"]);
+  });
+});
+
+describe("parseResetRequest", () => {
+  it("cleans up the e-mail like sign-in does", () => {
+    expect(parseResetRequest({ email: "  Mari@Example.COM " })).toEqual({ ok: true, value: { email: "mari@example.com" } });
+  });
+
+  it("reports an empty or malformed e-mail", () => {
+    expect(parseResetRequest({ email: "" })).toEqual({ ok: false, errors: { email: "Sisesta e-posti aadress." } });
+    expect(parseResetRequest({ email: "mari@" })).toEqual({
+      ok: false,
+      errors: { email: "E-posti aadress ei ole õiges vormingus." },
+    });
+  });
+
+  it("treats a missing field as empty", () => {
+    expect(parseResetRequest({}).ok).toBe(false);
+  });
+});
+
+describe("parseNewPassword", () => {
+  const strong = "a".repeat(MIN_PASSWORD_LENGTH);
+
+  it("accepts a long enough password typed twice", () => {
+    expect(parseNewPassword({ password: strong, confirmPassword: strong })).toEqual({
+      ok: true,
+      value: { password: strong },
+    });
+  });
+
+  it("uses the same length rules as sign-up", () => {
+    expect(parseNewPassword({ password: "", confirmPassword: "" })).toEqual({
+      ok: false,
+      errors: { password: "Sisesta parool." },
+    });
+    expect(parseNewPassword({ password: "short", confirmPassword: "short" })).toEqual({
+      ok: false,
+      errors: { password: `Parool peab olema vähemalt ${MIN_PASSWORD_LENGTH} märki.` },
+    });
+    const long = "a".repeat(MAX_PASSWORD_LENGTH + 1);
+    expect(parseNewPassword({ password: long, confirmPassword: long }).ok).toBe(false);
+  });
+
+  it("asks to retype when the two do not match", () => {
+    expect(parseNewPassword({ password: strong, confirmPassword: `${strong}b` })).toEqual({
+      ok: false,
+      errors: { confirmPassword: "Paroolid ei ole samad." },
+    });
+    expect(parseNewPassword({ password: strong }).ok).toBe(false);
+  });
+
+  it("keeps spaces, like sign-in does", () => {
+    const spaced = ` ${strong} `;
+    expect(parseNewPassword({ password: spaced, confirmPassword: spaced })).toEqual({
+      ok: true,
+      value: { password: spaced },
+    });
   });
 });
