@@ -1,0 +1,71 @@
+.chart {
+  margin: 0;
+}
+
+.caffeine {
+  --tone: var(--caffeine);
+  --tone-dim: var(--caffeine-dim);
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+  --tone-dim: var(--nicotine-dim);
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.peak {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  height: 90px;
+  overflow: visible;
+}
+
+.area {
+  fill: var(--tone-dim);
+}
+
+.past,
+.future {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.future {
+  stroke-dasharray: 4 5;
+  opacity: 0.7;
+}
+
+.now {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
