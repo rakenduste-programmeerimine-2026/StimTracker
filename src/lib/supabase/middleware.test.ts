@@ -116,6 +116,23 @@ describe("updateSession redirects", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/");
   });
 
+  it("sends a signed-in user from /login?next= straight to that page", async () => {
+    session.signedIn = true;
+
+    const response = await updateSession(request("sb-access=old", "/login?next=%2Fhistory%3Fday%3Dtoday"));
+
+    expect(response.headers.get("location")).toBe("http://localhost:3000/history?day=today");
+  });
+
+  it("ignores a ?next= that leaves the site", async () => {
+    session.signedIn = true;
+
+    for (const next of ["https://evil.example", "//evil.example", "/\\evil.example"]) {
+      const response = await updateSession(request("sb-access=old", `/login?next=${encodeURIComponent(next)}`));
+      expect(response.headers.get("location"), next).toBe("http://localhost:3000/");
+    }
+  });
+
   it("lets a signed-in user open the app pages", async () => {
     session.signedIn = true;
 

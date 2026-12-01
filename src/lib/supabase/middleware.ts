@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { NEXT_PARAM } from "@/lib/auth/next";
+import { NEXT_PARAM, safeNextPath } from "@/lib/auth/next";
 import { HOME_PATH, LOGIN_PATH, redirectFor } from "@/lib/auth/routes";
 import { readSupabaseEnv } from "@/lib/supabase/env";
 import type { Database } from "@/types/database.types";
@@ -46,6 +46,12 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     isServerAction: request.headers.has("next-action"),
   });
   if (!target) return response;
+  if (target === HOME_PATH) {
+    // A signed-in user on /login?next=... (e.g. signed in on another tab)
+    // goes straight to the page they wanted.
+    const next = new URL(safeNextPath(request.nextUrl.searchParams.get(NEXT_PARAM)), request.nextUrl.origin);
+    return redirectWithSession(request, response, next.pathname, next.search);
+  }
   return redirectWithSession(request, response, target, returnSearch(request, target));
 }
 
