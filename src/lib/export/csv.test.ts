@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toCsv } from "@/lib/export/csv";
+import { plainCell, toCsv } from "@/lib/export/csv";
 
 describe("toCsv", () => {
   it("joins cells with semicolons and ends every line with CRLF", () => {
@@ -22,5 +22,23 @@ describe("toCsv", () => {
 
   it("gives an empty string for no rows", () => {
     expect(toCsv([])).toBe("");
+  });
+});
+
+describe("plainCell", () => {
+  it("turns cells that a spreadsheet would run into plain text", () => {
+    for (const cell of ['=HYPERLINK("https://evil.example","Kohv")', "+1+1", "-2+3", "@SUM(A1)", "\tKohv", "\r=1"]) {
+      expect(plainCell(cell), cell).toBe(`'${cell}`);
+    }
+  });
+
+  it("leaves ordinary cells alone", () => {
+    for (const cell of ["Espresso", "95", "1,5", "2026-11-25 16:05", "Kohv = hea", ""]) {
+      expect(plainCell(cell)).toBe(cell);
+    }
+  });
+
+  it("is used for every cell of the CSV", () => {
+    expect(toCsv([["=1+1", "ok"]])).toBe("'=1+1;ok\r\n");
   });
 });
