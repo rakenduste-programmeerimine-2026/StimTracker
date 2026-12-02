@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { parseDeleteConfirmation, type DeleteField } from "@/lib/account/input";
 import {
+  ACCOUNT_DELETE_FAILED,
+  ACCOUNT_DELETED,
   ACCOUNT_NOT_SIGNED_IN,
+  ACCOUNT_PARAM,
   DATA_DELETE_FAILED,
   dataDeletedMessage,
   type GetAccountResult,
@@ -43,8 +46,8 @@ export async function signOutEverywhere(): Promise<void> {
 }
 
 // Deletes all of the user's intakes. Use with useActionState; form field:
-// confirm (the word KUSTUTA). The account itself stays: deleting it needs
-// a database function, which only the database owner can add.
+// confirm (the word KUSTUTA). The account itself stays; deleteAccount below
+// removes that too.
 export async function deleteMyData(_prev: ActionState<DeleteField>, formData: FormData): Promise<ActionState<DeleteField>> {
   const parsed = parseDeleteConfirmation({ confirm: formData.get("confirm") });
   if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors };
@@ -63,4 +66,31 @@ export async function deleteMyData(_prev: ActionState<DeleteField>, formData: Fo
   }
 
   return { ok: true, message: dataDeletedMessage(count ?? 0) };
+}
+
+// Deletes the account itself, with all intakes and settings, through Olaf's
+// database function delete_my_account() (docs/DATABASE.md; it only ever
+// deletes the caller's own account). Use with useActionState; form field:
+// confirm (the word KUSTUTA). On success the session is cleared and the
+// login page says the account is gone.
+export async function deleteAccount(_prev: ActionState<DeleteField>, formData: FormData): Promise<ActionState<DeleteField>> {
+  const parsed = parseDeleteConfirmation({ confirm: formData.get("confirm") });
+  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) return { ok: false, message: ACCOUNT_NOT_SIGNED_IN };
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    console.error("[account] delete account failed", error.code, error.message);
+    return { ok: false, message: ACCOUNT_DELETE_FAILED };
+  }
+
+  // The account is gone, so its session is useless; clear the cookies.
+  const signOut = await supabase.auth.signOut({ scope: "local" });
+  if (signOut.error) authErrorMessage(signOut.error, "sign out after delete");
+
+  revalidatePath("/", "layout");
+  redirect(`${LOGIN_PATH}?${ACCOUNT_PARAM}=${ACCOUNT_DELETED}`);
 }
