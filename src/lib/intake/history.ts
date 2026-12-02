@@ -1,3 +1,4 @@
+import { SUBSTANCES, type Substance } from "@/lib/intake/substances";
 import { startOfLocalDay } from "@/lib/intake/today";
 import type { Intake } from "@/lib/intake/types";
 
@@ -10,7 +11,18 @@ export type HistoryDay = {
   day: Date;
   // Newest first.
   intakes: Intake[];
+  // Milligrams per substance that day, for the day heading.
+  totalMg: Record<Substance, number>;
 };
+
+// Sums in whole thousandths of a milligram, so 0.1 + 0.2 is 0.3 and not
+// 0.30000000000000004 on the screen.
+function dayTotals(intakes: readonly Intake[]): Record<Substance, number> {
+  const totals = Object.fromEntries(SUBSTANCES.map((s) => [s, 0])) as Record<Substance, number>;
+  for (const intake of intakes) totals[intake.substance] += Math.round(intake.amountMg * 1000);
+  for (const substance of SUBSTANCES) totals[substance] /= 1000;
+  return totals;
+}
 
 function newestFirst(a: Intake, b: Intake): number {
   return new Date(b.takenAt).getTime() - new Date(a.takenAt).getTime();
@@ -30,5 +42,5 @@ export function groupByDay(intakes: readonly Intake[]): HistoryDay[] {
     if (list) list.push(intake);
     else byDay.set(day, [intake]);
   }
-  return [...byDay.entries()].map(([day, list]) => ({ day: new Date(day), intakes: list }));
+  return [...byDay.entries()].map(([day, list]) => ({ day: new Date(day), intakes: list, totalMg: dayTotals(list) }));
 }

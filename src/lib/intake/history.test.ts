@@ -55,6 +55,33 @@ describe("groupByDay", () => {
     expect(groupByDay([coffee, { ...coffee }])[0].intakes).toHaveLength(1);
   });
 
+  it("adds up each substance per day", () => {
+    const days = groupByDay([
+      intake("2026-11-25T07:00:00.000Z", "caffeine", 95),
+      intake("2026-11-25T09:00:00.000Z", "caffeine", 63),
+      intake("2026-11-25T10:00:00.000Z", "nicotine", 1.5),
+      intake("2026-11-24T10:00:00.000Z", "nicotine", 4),
+    ]);
+
+    expect(days[0].totalMg).toEqual({ caffeine: 158, nicotine: 1.5 });
+    expect(days[1].totalMg).toEqual({ caffeine: 0, nicotine: 4 });
+  });
+
+  it("adds small amounts without floating point noise", () => {
+    const days = groupByDay([
+      intake("2026-11-25T07:00:00.000Z", "nicotine", 0.1),
+      intake("2026-11-25T08:00:00.000Z", "nicotine", 0.2),
+    ]);
+
+    expect(days[0].totalMg.nicotine).toBe(0.3);
+  });
+
+  it("counts an intake from two pages only once in the total", () => {
+    const coffee = intake("2026-11-25T07:00:00.000Z", "caffeine", 95);
+
+    expect(groupByDay([coffee, { ...coffee }])[0].totalMg.caffeine).toBe(95);
+  });
+
   it("gives no days for no intakes", () => {
     expect(groupByDay([])).toEqual([]);
   });
