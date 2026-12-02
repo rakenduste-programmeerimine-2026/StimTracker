@@ -1,11 +1,13 @@
 "use server";
 
 import { INVALID_INPUT, parseIntakeId, parseNewIntake, parseTimeRange } from "@/lib/intake/input";
+import { parsePageRequest, type IntakePageRequest } from "@/lib/intake/page";
 import {
   NOT_FOUND,
   intakeDbErrorMessage,
   type AddIntakeResult,
   type DeleteIntakeResult,
+  type IntakePageResult,
   type ListIntakesResult,
 } from "@/lib/intake/results";
 import { INTAKE_COLUMNS, rowToIntake, rowsToIntakes, toInsertRow } from "@/lib/intake/rows";
@@ -66,4 +68,33 @@ export async function listIntakes(from: string, to: string): Promise<ListIntakes
   if (error) return { ok: false, message: intakeDbErrorMessage(error, "list") };
 
   return { ok: true, intakes: rowsToIntakes(data ?? []) };
+}
+
+// One page of the user's whole history, newest first, for scrolling back
+// past what listIntakes covers:
+//   const first = await listIntakePage({ limit: 50 });
+//   const more = await listIntakePage({ before: first.next, limit: 50 });
+// `next` is null when there is nothing older.
+export async function listIntakePage(request: IntakePageRequest = {}): Promise<IntakePageResult> {
+  const page = parsePageRequest(request);
+  if (!page) return { ok: false, message: INVALID_INPUT };
+
+  const supabase = await createClient();
+  let query = supabase.from("intakes").select(INTAKE_COLUMNS);
+  if (page.cursor) query = query.lt("taken_at", page.cursor.takenAt);
+  // One row more than asked tells whether there is another page.
+  const { data, error } = await query
+    .order("taken_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(page.limit + 1);
+  if (error) return { ok: false, message: intakeDbErrorMessage(error, "list page") };
+
+  const rows = (data ?? []).slice(0, page.limit);
+  const last = rows.at(-1);
+  const hasMore = (data ?? []).length > page.limit;
+  return {
+    ok: true,
+    intakes: rowsToIntakes(rows),
+    next: hasMore && last ? { takenAt: new Date(last.taken_at).toISOString(), id: last.id } : null,
+  };
 }
