@@ -9,6 +9,7 @@ import {
   addIntake,
   dismissIntakeError,
   getIntakeState,
+  loadOlder,
   loadIntakes,
   OFFLINE_MESSAGE,
   removeIntake,
@@ -104,7 +105,70 @@ describe("intake store", () => {
     await loadIntakes(now);
     expect(listener).toHaveBeenCalled();
     resetIntakeStore();
-    expect(getIntakeState()).toEqual({ status: "idle", intakes: [], error: null });
+    expect(getIntakeState()).toMatchObject({ status: "idle", intakes: [], error: null, older: { intakes: [] } });
     unsubscribe();
+  });
+});
+
+describe("older intakes", () => {
+  const old = (n: number) => ({
+    id: `00000000-0000-4000-8000-b${String(n).padStart(11, "0")}`,
+    substance: "caffeine" as const,
+    amountMg: 50,
+    takenAt: new Date(2026, 10, 23, 12, 0, 0, 0 - n * 60_000).toISOString(),
+    label: `Vana ${n}`,
+  });
+
+  it("loads pages from where the recent intakes end", async () => {
+    db = resetFakeIntakeActions([
+      { id: id(3), substance: "caffeine", amountMg: 63, takenAt: at(20, 24), label: "Eilne" },
+      ...Array.from({ length: 60 }, (_, i) => old(i + 1)),
+    ]);
+    resetIntakeStore();
+    await loadIntakes(now);
+
+    await loadOlder(now);
+    expect(getIntakeState().older.intakes).toHaveLength(50);
+    expect(getIntakeState().older.intakes[0].label).toBe("Vana 1");
+    expect(getIntakeState().older.hasMore).toBe(true);
+
+    await loadOlder(now);
+    expect(getIntakeState().older.intakes).toHaveLength(60);
+    expect(getIntakeState().older.hasMore).toBe(false);
+    // Yesterday's is a recent intake, never repeated among the older ones.
+    expect(getIntakeState().older.intakes.map((i) => i.label)).not.toContain("Eilne");
+  });
+
+  it("explains a failed page and can try again", async () => {
+    db = resetFakeIntakeActions([old(1)]);
+    resetIntakeStore();
+    db.failNext("throw");
+    await loadOlder(now);
+    expect(getIntakeState().older).toMatchObject({ status: "error", error: OFFLINE_MESSAGE });
+
+    await loadOlder(now);
+    expect(getIntakeState().older).toMatchObject({ status: "idle", hasMore: false });
+    expect(getIntakeState().older.intakes).toHaveLength(1);
+  });
+
+  it("deletes an older intake and puts it back if the server refuses", async () => {
+    db = resetFakeIntakeActions([old(1), old(2)]);
+    resetIntakeStore();
+    await loadOlder(now);
+
+    expect(await removeIntake(old(1).id)).toBe(true);
+    expect(getIntakeState().older.intakes.map((i) => i.label)).toEqual(["Vana 2"]);
+
+    db.failNext({ ok: false, message: "Salvestamine ebaõnnestus. Proovi uuesti." });
+    expect(await removeIntake(old(2).id)).toBe(false);
+    expect(getIntakeState().older.intakes.map((i) => i.label)).toEqual(["Vana 2"]);
+    expect(getIntakeState().error).toBe("Salvestamine ebaõnnestus. Proovi uuesti.");
+  });
+
+  it("forgets the older pages on reset", async () => {
+    db = resetFakeIntakeActions([old(1)]);
+    await loadOlder(now);
+    resetIntakeStore();
+    expect(getIntakeState().older).toMatchObject({ intakes: [], hasMore: true, next: null, status: "idle" });
   });
 });
