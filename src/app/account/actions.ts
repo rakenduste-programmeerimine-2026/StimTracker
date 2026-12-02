@@ -1,6 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { ACCOUNT_NOT_SIGNED_IN, type GetAccountResult } from "@/lib/account/types";
+import { authErrorMessage } from "@/lib/auth/errors";
+import { LOGIN_PATH } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
 
 // Server Actions for the account section of the settings page. The user is
@@ -15,4 +19,18 @@ export async function getAccount(): Promise<GetAccountResult> {
   if (!claims?.sub) return { ok: false, message: ACCOUNT_NOT_SIGNED_IN };
 
   return { ok: true, account: { email: typeof claims.email === "string" ? claims.email : null } };
+}
+
+// Signs the user out on every device (e.g. a lost phone), then opens the
+// login page. Other devices are signed out when their session token runs
+// out, within the token lifetime set in Supabase (one hour by default).
+export async function signOutEverywhere(): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  // Even if Supabase fails, this device's cookies are cleared, so the user
+  // is at least signed out here.
+  if (error) authErrorMessage(error, "sign out everywhere");
+
+  revalidatePath("/", "layout");
+  redirect(LOGIN_PATH);
 }
