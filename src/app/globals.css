@@ -1,44 +1,63 @@
-@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
 
 * {
   box-sizing: border-box;
 }
 
-/* Dark is the default theme. Light is opt-in via <html data-theme="light">. */
+/* Dark is the default theme. Light is opt-in via <html data-theme="light">.
+   The palette comes from the logo: orange for caffeine, cyan for nicotine,
+   green for "saved", pink-red for warnings, on a neutral graphite. */
 :root {
   color-scheme: dark;
-  --bg: #14121f;
-  --surface: #1e1b2e;
-  --surface-2: #2a2640;
-  --line: #36314f;
-  --text: #f2eef9;
-  --muted: #9c95b5;
-  --caffeine: #ffb547;
-  --caffeine-dim: rgba(255, 181, 71, 0.16);
-  --nicotine: #5fe3c0;
-  --nicotine-dim: rgba(95, 227, 192, 0.14);
-  --danger: #ff6b6b;
-  --on-accent: #14121f;
-  --focus: #c9b8ff;
-  --nav-height: 76px;
+  --bg: #0f1214;
+  --surface: #171b1e;
+  --surface-2: #20262a;
+  --line: #2c3338;
+  --text: #edf0f1;
+  --muted: #8f9aa1;
+  --caffeine: #ff9a3d;
+  --caffeine-dim: rgba(255, 154, 61, 0.15);
+  --nicotine: #2bd9ff;
+  --nicotine-dim: rgba(43, 217, 255, 0.13);
+  --ok: #3df58a;
+  --ok-dim: rgba(61, 245, 138, 0.12);
+  --danger: #ff4f7b;
+  --on-accent: #0f1214;
+  --focus: #2bd9ff;
+  --tick: rgba(237, 240, 241, 0.22);
+  --nav-height: 68px;
   --page-width: 520px;
+  /* Corners: small and the same everywhere, so the app reads as a tool. */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --font-body: "Barlow", system-ui, sans-serif;
+  /* Condensed, for page titles and the big readings. */
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f2fa;
+  --bg: #f2f3f1;
   --surface: #ffffff;
-  --surface-2: #ebe7f5;
-  --line: #ddd7ec;
-  --text: #1c1830;
-  --muted: #6a6382;
-  --caffeine: #c27400;
-  --caffeine-dim: rgba(194, 116, 0, 0.13);
-  --nicotine: #0e8f71;
-  --nicotine-dim: rgba(14, 143, 113, 0.12);
-  --danger: #c62828;
+  --surface-2: #e7e9e6;
+  --line: #d5d9d5;
+  --text: #121517;
+  --muted: #5d676d;
+  --caffeine: #b85a00;
+  --caffeine-dim: rgba(184, 90, 0, 0.12);
+  --nicotine: #00779a;
+  --nicotine-dim: rgba(0, 119, 154, 0.11);
+  --ok: #0f7a3d;
+  --ok-dim: rgba(15, 122, 61, 0.1);
+  --danger: #c41f4c;
   --on-accent: #ffffff;
-  --focus: #5b3fd6;
+  --focus: #00779a;
+  --tick: rgba(18, 21, 23, 0.2);
 }
 
 html,
@@ -50,8 +69,8 @@ body {
 }
 
 body {
-  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
@@ -60,6 +79,12 @@ h1,
 h2,
 h3 {
   line-height: 1.1;
+}
+
+/* Page titles ("Täna", "Ajalugu"): the condensed face, set tight. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
