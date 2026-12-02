@@ -13,6 +13,10 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // Strict ISO 8601 with a time zone, e.g. "2026-11-25T14:05:00.000Z" or
 // "2026-11-25T16:05:00+02:00". A time without a zone would be read in the
 // server's zone (UTC), which is exactly the mistake to avoid.
+// Line breaks, tabs and other control characters have no place in a short
+// name like "Espresso"; they could break the history list or the export.
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
+
 const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export function parseIsoTime(value: unknown): Date | null {
@@ -41,6 +45,8 @@ export function parseNewIntake(input: unknown, now: Date): ValidationResult {
   }
   if (v.label !== undefined && typeof v.label !== "string") {
     errors.label = "Nimetus peab olema tekst.";
+  } else if (typeof v.label === "string" && CONTROL_CHARACTERS.test(v.label)) {
+    errors.label = "Nimetus ei tohi sisaldada reavahetusi ega muid erimärke.";
   }
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 

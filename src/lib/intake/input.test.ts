@@ -62,6 +62,21 @@ describe("parseNewIntake", () => {
     expect(parseNewIntake(null, now)).toEqual({ ok: false, errors: {} });
     expect(parseNewIntake("coffee", now)).toEqual({ ok: false, errors: {} });
   });
+
+  it("rejects line breaks and control characters in the label", () => {
+    for (const label of ["Kohv\nkaks", "Kohv\r", "\tKohv", "Kohv\u0000", "Kohv\u007f"]) {
+      expect(parseNewIntake({ ...coffee, label }, now), JSON.stringify(label)).toEqual({
+        ok: false,
+        errors: { label: "Nimetus ei tohi sisaldada reavahetusi ega muid erimärke." },
+      });
+    }
+  });
+
+  it("still accepts Estonian letters, emoji and punctuation in the label", () => {
+    for (const label of ["Õhtune kohv", "Red Bull 🐂", "Kohv (suur), 2x"]) {
+      expect(parseNewIntake({ ...coffee, label }, now).ok, label).toBe(true);
+    }
+  });
 });
 
 describe("parseTimeRange", () => {
