@@ -2,7 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ACCOUNT_NOT_SIGNED_IN, type GetAccountResult } from "@/lib/account/types";
+import type { ActionState } from "@/lib/action-state";
+import { parseDeleteConfirmation, type DeleteField } from "@/lib/account/input";
+import {
+  ACCOUNT_NOT_SIGNED_IN,
+  DATA_DELETE_FAILED,
+  dataDeletedMessage,
+  type GetAccountResult,
+} from "@/lib/account/types";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { LOGIN_PATH } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -33,4 +40,27 @@ export async function signOutEverywhere(): Promise<void> {
 
   revalidatePath("/", "layout");
   redirect(LOGIN_PATH);
+}
+
+// Deletes all of the user's intakes. Use with useActionState; form field:
+// confirm (the word KUSTUTA). The account itself stays: deleting it needs
+// a database function, which only the database owner can add.
+export async function deleteMyData(_prev: ActionState<DeleteField>, formData: FormData): Promise<ActionState<DeleteField>> {
+  const parsed = parseDeleteConfirmation({ confirm: formData.get("confirm") });
+  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) return { ok: false, message: ACCOUNT_NOT_SIGNED_IN };
+
+  // Row level security only shows the user their own rows, so "every row"
+  // is exactly their intakes. The filter is always true; it is there because
+  // a delete without any filter may be refused by the database.
+  const { error, count } = await supabase.from("intakes").delete({ count: "exact" }).not("id", "is", null);
+  if (error) {
+    console.error("[account] delete intakes failed", error.code, error.message);
+    return { ok: false, message: DATA_DELETE_FAILED };
+  }
+
+  return { ok: true, message: dataDeletedMessage(count ?? 0) };
 }

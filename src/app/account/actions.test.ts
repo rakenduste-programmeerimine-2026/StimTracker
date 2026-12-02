@@ -11,7 +11,27 @@ const auth = {
   getClaims: vi.fn(async () => ({ data: session.claims ? { claims: session.claims } : null, error: null })),
   signOut: vi.fn<(options: unknown) => Promise<AuthResult>>(async () => ({ error: null })),
 };
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
+// Each supabase.from(...) query is recorded and, when awaited, resolves to
+// the next result in `db.results`.
+type DbResult = { error: { code?: string; message: string } | null; count?: number | null };
+type Call = { method: string; args: unknown[] };
+const db = { results: [] as DbResult[], queries: [] as Call[][] };
+
+function query(table: string) {
+  const calls: Call[] = [{ method: "from", args: [table] }];
+  db.queries.push(calls);
+  const chain: Record<string, unknown> = {};
+  for (const method of ["delete", "not", "upsert"]) {
+    chain[method] = (...args: unknown[]) => {
+      calls.push({ method, args });
+      return chain;
+    };
+  }
+  chain.then = (resolve: (value: DbResult) => unknown) => resolve(db.results.shift() ?? { error: null, count: 0 });
+  return chain;
+}
+
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth, from: query }) }));
 
 const revalidatePath = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
@@ -28,7 +48,14 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { getAccount, signOutEverywhere } = await import("@/app/account/actions");
+const { deleteMyData, getAccount, signOutEverywhere } = await import("@/app/account/actions");
+const { initialActionState } = await import("@/lib/action-state");
+
+function form(fields: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+}
 
 async function redirectOf(promise: Promise<unknown>): Promise<string> {
   try {
@@ -42,6 +69,8 @@ async function redirectOf(promise: Promise<unknown>): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  db.results = [];
+  db.queries = [];
   session.claims = { sub: "user-1", email: "mari@example.com" };
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -78,5 +107,52 @@ describe("signOutEverywhere", () => {
 
     expect(await redirectOf(signOutEverywhere())).toBe("/login");
     expect(console.error).toHaveBeenCalledWith("[auth] sign out everywhere failed", undefined, 500, "network error");
+  });
+});
+
+describe("deleteMyData", () => {
+  it("deletes the user's intakes and says how many", async () => {
+    db.results.push({ error: null, count: 12 });
+
+    const state = await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
+
+    expect(state).toEqual({ ok: true, message: "Kustutatud: 12 kirjet." });
+    expect(db.queries[0]).toEqual([
+      { method: "from", args: ["intakes"] },
+      { method: "delete", args: [{ count: "exact" }] },
+      { method: "not", args: ["id", "is", null] },
+    ]);
+  });
+
+  it("uses the singular for one intake", async () => {
+    db.results.push({ error: null, count: 1 });
+
+    expect((await deleteMyData(initialActionState, form({ confirm: "kustuta" }))).message).toBe("Kustutatud: 1 kirje.");
+  });
+
+  it("deletes nothing without the confirmation word", async () => {
+    const state = await deleteMyData(initialActionState, form({ confirm: "jah" }));
+
+    expect(state).toEqual({ ok: false, fieldErrors: { confirm: "Kinnitamiseks kirjuta KUSTUTA." } });
+    expect(auth.getClaims).not.toHaveBeenCalled();
+    expect(db.queries).toHaveLength(0);
+  });
+
+  it("deletes nothing for a signed-out user", async () => {
+    session.claims = null;
+
+    const state = await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
+
+    expect(state).toEqual({ ok: false, message: "Logi sisse, et oma kontot näha." });
+    expect(db.queries).toHaveLength(0);
+  });
+
+  it("does not leak the database error", async () => {
+    db.results.push({ error: { code: "XX000", message: "internal error at row 7" } });
+
+    const state = await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
+
+    expect(state).toEqual({ ok: false, message: "Andmete kustutamine ebaõnnestus. Proovi uuesti." });
+    expect(console.error).toHaveBeenCalledWith("[account] delete intakes failed", "XX000", "internal error at row 7");
   });
 });
