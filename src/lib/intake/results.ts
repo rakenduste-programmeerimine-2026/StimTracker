@@ -1,3 +1,4 @@
+import type { IntakeCursor } from "@/lib/intake/page";
 import type { Intake } from "@/lib/intake/types";
 import type { FieldErrors } from "@/lib/intake/validation";
 
@@ -9,6 +10,8 @@ export type Failure = { ok: false; message: string; fieldErrors?: FieldErrors };
 export type AddIntakeResult = { ok: true; intake: Intake } | Failure;
 export type DeleteIntakeResult = { ok: true } | Failure;
 export type ListIntakesResult = { ok: true; intakes: Intake[] } | Failure;
+// `next` is null on the last page; otherwise send it back as `before`.
+export type IntakePageResult = { ok: true; intakes: Intake[]; next: IntakeCursor | null } | Failure;
 
 export const NOT_SIGNED_IN = "Logi sisse, et tarbimisi salvestada ja näha.";
 export const SAVE_FAILED = "Salvestamine ebaõnnestus. Proovi uuesti.";
