@@ -42,7 +42,8 @@ export async function signOutEverywhere(): Promise<void> {
   redirect(LOGIN_PATH);
 }
 
-// Deletes all of the user's intakes. Use with useActionState; form field:
+// Deletes all of the user's intakes and clears their daily limits. Use with
+// useActionState; form field:
 // confirm (the word KUSTUTA). The account itself stays: deleting it needs
 // a database function, which only the database owner can add.
 export async function deleteMyData(_prev: ActionState<DeleteField>, formData: FormData): Promise<ActionState<DeleteField>> {
@@ -59,6 +60,18 @@ export async function deleteMyData(_prev: ActionState<DeleteField>, formData: Fo
   const { error, count } = await supabase.from("intakes").delete({ count: "exact" }).not("id", "is", null);
   if (error) {
     console.error("[account] delete intakes failed", error.code, error.message);
+    return { ok: false, message: DATA_DELETE_FAILED };
+  }
+
+  // The settings row cannot be deleted (see docs/DATABASE.md), so the limits
+  // are set to null, which means "no limit". A user without a row has none
+  // to clear. Running the whole action again is safe if this part fails.
+  const limits = await supabase
+    .from("user_settings")
+    .update({ caffeine_limit_mg: null, nicotine_limit_mg: null })
+    .not("user_id", "is", null);
+  if (limits.error) {
+    console.error("[account] clear limits failed", limits.error.code, limits.error.message);
     return { ok: false, message: DATA_DELETE_FAILED };
   }
 
