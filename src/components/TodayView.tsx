@@ -7,7 +7,7 @@ import SubstanceCard from "@/components/SubstanceCard";
 import { useNow } from "@/lib/hooks/useNow";
 import { dayCurve } from "@/lib/intake/curve";
 import { loadIntakes, useIntakes } from "@/lib/intake/store";
-import { summarizeToday, todaysIntakes } from "@/lib/intake/today";
+import { summarizeToday } from "@/lib/intake/today";
 import type { Intake } from "@/lib/intake/types";
 import { useSettings } from "@/lib/settings/store";
 import { limitFor, type Settings } from "@/lib/settings/types";
@@ -36,14 +36,20 @@ export default function TodayView(props: Props) {
   }
 
   const summaries = summarizeToday(intakes, now);
-  const nothingToday = status === "ready" && summaries.every((s) => s.count === 0);
-  const caffeine = summaries.find((s) => s.substance === "caffeine");
+  // Something taken today, or still in the body from yesterday.
+  const active = summaries.filter((s) => s.count > 0 || s.carriedMg > 0);
+  const nothingToday = status === "ready" && active.length === 0;
+  const caffeine = active.find((s) => s.substance === "caffeine");
 
   return (
     <>
       <h1 className={styles.title}>Täna</h1>
       <p className={styles.date}>
-        {now.toLocaleDateString("et-EE", { weekday: "long", day: "numeric", month: "long" })}
+        {now.toLocaleDateString("et-EE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
       </p>
 
       {(status === "idle" || status === "loading") && (
@@ -63,26 +69,41 @@ export default function TodayView(props: Props) {
 
       <div className={styles.gauges}>
         {summaries.map((summary) => (
-          <SubstanceCard key={summary.substance} summary={summary} limitMg={limitFor(settings, summary.substance)} />
+          <SubstanceCard
+            key={summary.substance}
+            summary={summary}
+            limitMg={limitFor(settings, summary.substance)}
+          />
         ))}
       </div>
 
-      {caffeine && caffeine.count > 0 && <SleepHint remainingMg={caffeine.remainingMg} now={now} />}
+      {caffeine && <SleepHint remainingMg={caffeine.remainingMg} now={now} />}
 
-      {summaries.some((s) => s.count > 0) && (
+      {active.length > 0 && (
         <section className={styles.curves} aria-labelledby="curves-title">
           <h2 id="curves-title" className={styles.sectionTitle}>
             Päeva jooksul
           </h2>
-          {summaries
-            .filter((s) => s.count > 0)
-            .map((s) => {
-              const doses = todaysIntakes(intakes, now)
-                .filter((i) => i.substance === s.substance)
-                .map((i) => ({ amountMg: i.amountMg, takenAt: new Date(i.takenAt) }));
-              return <DayChart key={s.substance} substance={s.substance} curve={dayCurve(doses, s.substance, now)} now={now} />;
-            })}
-          <p className={styles.legend}>Katkendjoon näitab, kuidas kogus langeb, kui rohkem ei lisa.</p>
+          {active.map((s) => {
+            // Yesterday's doses too, so the curve starts at what was left at midnight.
+            const doses = intakes
+              .filter((i) => i.substance === s.substance)
+              .map((i) => ({
+                amountMg: i.amountMg,
+                takenAt: new Date(i.takenAt),
+              }));
+            return (
+              <DayChart
+                key={s.substance}
+                substance={s.substance}
+                curve={dayCurve(doses, s.substance, now)}
+                now={now}
+              />
+            );
+          })}
+          <p className={styles.legend}>
+            Katkendjoon näitab, kuidas kogus langeb, kui rohkem ei lisa.
+          </p>
         </section>
       )}
 
@@ -96,8 +117,8 @@ export default function TodayView(props: Props) {
       )}
 
       <p className={styles.note}>
-        Kehas oleva koguse hinnang põhineb keskmistel poolestusaegadel (kofeiin 5 h, nikotiin 2 h). See on
-        ligikaudne ja ei ole meditsiiniline nõuanne.
+        Kehas oleva koguse hinnang põhineb keskmistel poolestusaegadel (kofeiin
+        5 h, nikotiin 2 h). See on ligikaudne ja ei ole meditsiiniline nõuanne.
       </p>
     </>
   );

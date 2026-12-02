@@ -13,6 +13,7 @@ export function resetFakeIntakeActions(...args: Parameters<typeof createFakeInta
 
 export const mockedActions = {
   listIntakes: (from: string, to: string) => current.actions.listIntakes(from, to),
+  listIntakePage: (...args: Parameters<FakeIntakeActions["actions"]["listIntakePage"]>) => current.actions.listIntakePage(...args),
   addIntake: (...args: Parameters<FakeIntakeActions["actions"]["addIntake"]>) => current.actions.addIntake(...args),
   deleteIntake: (id: string) => current.actions.deleteIntake(id),
 };

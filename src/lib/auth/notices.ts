@@ -3,6 +3,8 @@
 // Use with the page's searchParams:
 //   const notice = loginNotice(await searchParams);
 
+import { ACCOUNT_DELETED, ACCOUNT_PARAM } from "@/lib/account/types";
+
 export type LoginNotice = { message: string };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -13,11 +15,17 @@ const LINK_MESSAGES = new Map([
   ["invalid", "Link ei ole õige. Ava see otse e-kirjast või küsi uus link."],
 ]);
 
+// After "Kustuta konto" (deleteAccount in src/app/account/actions.ts).
+const ACCOUNT_MESSAGES = new Map([[ACCOUNT_DELETED, "Sinu konto ja kõik andmed on kustutatud."]]);
+
+function known(messages: Map<string, string>, value: unknown): LoginNotice | null {
+  if (typeof value !== "string") return null;
+  const message = messages.get(value);
+  return message ? { message } : null;
+}
+
 // Only known values give a message, so nobody can put their own text on the
 // login page through the URL.
 export function loginNotice(params: SearchParams): LoginNotice | null {
-  const link = params.link;
-  if (typeof link !== "string") return null;
-  const message = LINK_MESSAGES.get(link);
-  return message ? { message } : null;
+  return known(LINK_MESSAGES, params.link) ?? known(ACCOUNT_MESSAGES, params[ACCOUNT_PARAM]);
 }

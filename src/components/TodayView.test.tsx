@@ -99,4 +99,13 @@ describe("TodayView", () => {
     render(<TodayView intakes={[]} now={now} />);
     expect(screen.queryByRole("region", { name: "Päeva jooksul" })).toBeNull();
   });
+
+  it("still shows yesterday's late coffee after midnight", () => {
+    const late = { id: "late", substance: "caffeine" as const, amountMg: 200, label: "Kohv", takenAt: new Date(2026, 10, 24, 23).toISOString() };
+    render(<TodayView intakes={[late]} now={new Date(2026, 10, 25, 0, 30)} />);
+    expect(screen.getByText("eilsest alles")).toBeTruthy();
+    expect(screen.queryByText("Täna pole veel midagi lisatud.")).toBeNull();
+    expect(screen.getByRole("heading", { name: /^Uneks valmis/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Päeva jooksul" })).toBeTruthy();
+  });
 });

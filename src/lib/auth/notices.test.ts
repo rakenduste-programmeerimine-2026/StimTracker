@@ -19,4 +19,9 @@ describe("loginNotice", () => {
     expect(loginNotice({ link: "toString" })).toBeNull();
     expect(loginNotice({ link: ["expired", "invalid"] })).toBeNull();
   });
+
+  it("confirms a deleted account", () => {
+    expect(loginNotice({ account: "deleted" })?.message).toMatch(/kustutatud/);
+    expect(loginNotice({ account: "hacked" })).toBeNull();
+  });
 });

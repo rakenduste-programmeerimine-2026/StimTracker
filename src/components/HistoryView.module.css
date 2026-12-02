@@ -116,3 +116,69 @@
   font-weight: 650;
   cursor: pointer;
 }
+
+.day + .day {
+  margin-top: 28px;
+}
+
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.dayTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.dayTitle::first-letter {
+  text-transform: uppercase;
+}
+
+.totals {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.caffeine {
+  color: var(--caffeine);
+}
+
+.nicotine {
+  color: var(--nicotine);
+}
+
+.more {
+  margin-top: 28px;
+}
+
+.moreButton {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.moreButton:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+
+.end {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

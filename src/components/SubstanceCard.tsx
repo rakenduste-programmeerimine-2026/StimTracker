@@ -12,20 +12,30 @@ type Props = {
 };
 
 export default function SubstanceCard({ summary, limitMg = null }: Props) {
-  const { substance, count, takenMg, remainingMg, remainingShare } = summary;
+  const { substance, count, takenMg, remainingMg, remainingShare, carriedMg } =
+    summary;
   const name = SUBSTANCE_LABEL[substance];
   const limit = limitStatus(takenMg, limitMg);
-  const percent = remainingShare === null ? 0 : Math.round(remainingShare * 100);
+  const percent =
+    remainingShare === null ? 0 : Math.round(remainingShare * 100);
   // Text that sits on top of the solid level switches to the contrast colour.
   // The reading is near the top, so only an almost full level covers it.
   // The name sits at the bottom (14–39 px of the 300 px gauge): it switches
   // once the level covers half of it, about 9%.
-  const gaugeClass = [styles.gauge, percent >= 92 && styles.readingOnFill, percent >= 70 && styles.captionOnFill, percent >= 9 && styles.nameOnFill]
+  const gaugeClass = [
+    styles.gauge,
+    percent >= 92 && styles.readingOnFill,
+    percent >= 70 && styles.captionOnFill,
+    percent >= 9 && styles.nameOnFill,
+  ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <article className={`${styles.card} ${styles[substance]}`} aria-labelledby={`card-${substance}`}>
+    <article
+      className={`${styles.card} ${styles[substance]}`}
+      aria-labelledby={`card-${substance}`}
+    >
       <div
         className={gaugeClass}
         role="meter"
@@ -35,13 +45,21 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
         aria-valuenow={percent}
         aria-valuetext={`${percent}%`}
       >
-        {percent > 0 && <div className={styles.fill} style={{ height: `${percent}%` }} />}
+        {percent > 0 && (
+          <div className={styles.fill} style={{ height: `${percent}%` }} />
+        )}
         <div className={styles.reading}>
           <span className={styles.value}>
             {formatAmount(remainingMg)}
             <span className={styles.unit}>mg</span>
           </span>
-          <span className={styles.caption}>{count === 0 ? "Täna pole veel lisatud." : "praegu kehas"}</span>
+          <span className={styles.caption}>
+            {count > 0
+              ? "praegu kehas"
+              : carriedMg > 0
+                ? "eilsest alles"
+                : "Täna pole veel lisatud."}
+          </span>
         </div>
         <h2 id={`card-${substance}`} className={styles.name}>
           {name}
@@ -58,14 +76,18 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
             aria-valuenow={Math.round(takenMg)}
             aria-valuetext={`${formatAmount(takenMg)} / ${formatMg(limit.limitMg)}`}
           >
-            <span style={{ width: `${Math.min(1, limit.share ?? 0) * 100}%` }} />
+            <span
+              style={{ width: `${Math.min(1, limit.share ?? 0) * 100}%` }}
+            />
           </div>
           <p className={styles.limitText}>
             <span>
               {formatAmount(takenMg)} / {formatMg(limit.limitMg)}
             </span>
             <strong>
-              {limit.level === "over" ? `${formatMg(limit.overMg)} üle limiidi` : `${formatMg(limit.leftMg)} jäänud`}
+              {limit.level === "over"
+                ? `${formatMg(limit.overMg)} üle limiidi`
+                : `${formatMg(limit.leftMg)} jäänud`}
             </strong>
           </p>
         </div>

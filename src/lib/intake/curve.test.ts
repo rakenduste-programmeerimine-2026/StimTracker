@@ -39,4 +39,10 @@ describe("dayCurve", () => {
     const curve = dayCurve([dose(100, 18)], "caffeine", now);
     expect(curve.peakMg).toBe(0);
   });
+
+  it("starts at what is left from yesterday", () => {
+    const late = { amountMg: 200, takenAt: new Date(2026, 10, 30, 23) };
+    const curve = dayCurve([late], "caffeine", now);
+    expect(curve.past[0].mg).toBeCloseTo(200 * 0.5 ** (1 / 5));
+  });
 });
