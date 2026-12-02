@@ -36,3 +36,9 @@ describe("next.config headers", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
   });
 });
+
+describe("next.config Server Actions", () => {
+  it("accepts only small request bodies", () => {
+    expect(nextConfig.experimental?.serverActions?.bodySizeLimit).toBe("100kb");
+  });
+});

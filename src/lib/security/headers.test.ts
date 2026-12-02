@@ -22,6 +22,10 @@ describe("SECURITY_HEADERS", () => {
     expect(value("Permissions-Policy")).toMatch(/geolocation=\(\)/);
   });
 
+  it("keeps other sites from loading the app's responses", () => {
+    expect(value("Cross-Origin-Resource-Policy")).toBe("same-origin");
+  });
+
   it("lists every header once", () => {
     const keys = SECURITY_HEADERS.map((header) => header.key.toLowerCase());
     expect(new Set(keys).size).toBe(keys.length);
