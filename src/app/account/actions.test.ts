@@ -21,7 +21,7 @@ function query(table: string) {
   const calls: Call[] = [{ method: "from", args: [table] }];
   db.queries.push(calls);
   const chain: Record<string, unknown> = {};
-  for (const method of ["delete", "update", "not"]) {
+  for (const method of ["delete", "not", "upsert"]) {
     chain[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return chain;
@@ -116,7 +116,7 @@ describe("deleteMyData", () => {
 
     const state = await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
 
-    expect(state).toEqual({ ok: true, message: "Kustutatud: 12 kirjet ja päevalimiidid." });
+    expect(state).toEqual({ ok: true, message: "Kustutatud: 12 kirjet." });
     expect(db.queries[0]).toEqual([
       { method: "from", args: ["intakes"] },
       { method: "delete", args: [{ count: "exact" }] },
@@ -124,41 +124,10 @@ describe("deleteMyData", () => {
     ]);
   });
 
-  it("clears the daily limits too", async () => {
-    db.results.push({ error: null, count: 3 }, { error: null });
-
-    await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
-
-    expect(db.queries[1]).toEqual([
-      { method: "from", args: ["user_settings"] },
-      { method: "update", args: [{ caffeine_limit_mg: null, nicotine_limit_mg: null }] },
-      { method: "not", args: ["user_id", "is", null] },
-    ]);
-  });
-
-  it("reports a failure when the limits could not be cleared", async () => {
-    db.results.push({ error: null, count: 3 }, { error: { code: "XX000", message: "internal error" } });
-
-    const state = await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
-
-    expect(state).toEqual({ ok: false, message: "Andmete kustutamine ebaõnnestus. Proovi uuesti." });
-    expect(console.error).toHaveBeenCalledWith("[account] clear limits failed", "XX000", "internal error");
-  });
-
-  it("does not touch the limits when deleting the intakes failed", async () => {
-    db.results.push({ error: { code: "XX000", message: "internal error" } });
-
-    await deleteMyData(initialActionState, form({ confirm: "KUSTUTA" }));
-
-    expect(db.queries).toHaveLength(1);
-  });
-
   it("uses the singular for one intake", async () => {
     db.results.push({ error: null, count: 1 });
 
-    expect((await deleteMyData(initialActionState, form({ confirm: "kustuta" }))).message).toBe(
-      "Kustutatud: 1 kirje ja päevalimiidid.",
-    );
+    expect((await deleteMyData(initialActionState, form({ confirm: "kustuta" }))).message).toBe("Kustutatud: 1 kirje.");
   });
 
   it("deletes nothing without the confirmation word", async () => {

@@ -15,5 +15,5 @@ export const ACCOUNT_NOT_SIGNED_IN = "Logi sisse, et oma kontot näha.";
 export const DATA_DELETE_FAILED = "Andmete kustutamine ebaõnnestus. Proovi uuesti.";
 
 export function dataDeletedMessage(intakes: number): string {
-  return `Kustutatud: ${intakes === 1 ? "1 kirje" : `${intakes} kirjet`} ja päevalimiidid.`;
+  return `Kustutatud: ${intakes === 1 ? "1 kirje" : `${intakes} kirjet`}.`;
 }
