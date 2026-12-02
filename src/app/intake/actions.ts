@@ -81,7 +81,14 @@ export async function listIntakePage(request: IntakePageRequest = {}): Promise<I
 
   const supabase = await createClient();
   let query = supabase.from("intakes").select(INTAKE_COLUMNS);
-  if (page.cursor) query = query.lt("taken_at", page.cursor.takenAt);
+  if (page.cursor) {
+    // Older than the cursor, or logged at the same moment with a smaller id,
+    // so intakes with the same time are not skipped at a page boundary.
+    // Both values were checked by parseCursor (an ISO time and a UUID), so
+    // nothing from the browser can change the filter itself.
+    const { takenAt, id } = page.cursor;
+    query = query.or(`taken_at.lt."${takenAt}",and(taken_at.eq."${takenAt}",id.lt.${id})`);
+  }
   // One row more than asked tells whether there is another page.
   const { data, error } = await query
     .order("taken_at", { ascending: false })

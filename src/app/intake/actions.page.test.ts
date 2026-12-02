@@ -88,7 +88,24 @@ describe("listIntakePage", () => {
   it("continues after the cursor", async () => {
     await listIntakePage({ before: { takenAt: "2026-11-25T19:00:00.000Z", id: "00000000-0000-4000-8000-000000000002" } });
 
-    expect(calls("lt")[0].args).toEqual(["taken_at", "2026-11-25T19:00:00.000Z"]);
+    expect(calls("or")[0].args).toEqual([
+      'taken_at.lt."2026-11-25T19:00:00.000Z",and(taken_at.eq."2026-11-25T19:00:00.000Z",id.lt.00000000-0000-4000-8000-000000000002)',
+    ]);
+  });
+
+  it("writes the cursor time in UTC whatever zone the browser sent", async () => {
+    await listIntakePage({ before: { takenAt: "2026-11-25T21:00:00+02:00", id: "00000000-0000-4000-8000-000000000002" } });
+
+    expect(calls("or")[0].args[0]).toContain('taken_at.lt."2026-11-25T19:00:00.000Z"');
+  });
+
+  it("never puts browser text into the filter", async () => {
+    const result = await listIntakePage({
+      before: { takenAt: "2026-11-25T19:00:00.000Z", id: "00000000-0000-4000-8000-000000000002),id.gt.(0" },
+    });
+
+    expect(result.ok).toBe(false);
+    expect(db.queries).toHaveLength(0);
   });
 
   it("rejects a bad request without touching the database", async () => {
