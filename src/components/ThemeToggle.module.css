@@ -5,7 +5,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: inherit;
   cursor: pointer;

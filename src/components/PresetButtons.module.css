@@ -42,11 +42,13 @@
   min-height: 84px;
   padding: 12px 14px;
   border: 1px solid transparent;
-  border-radius: 20px;
+  border-radius: var(--r-md);
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s, transform 0.1s;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
 }
 
 .button:hover {

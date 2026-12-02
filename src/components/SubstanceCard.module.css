@@ -9,24 +9,42 @@
   --tone-dim: var(--nicotine-dim);
 }
 
+/* A measuring cylinder: the level shows how much of today's amount is still
+   in the body, the marks on the right are quarters. */
 .gauge {
   position: relative;
   height: 300px;
   overflow: hidden;
-  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
+  border-radius: var(--r-md);
   background: var(--tone-dim);
   isolation: isolate;
 }
 
-/* The level itself. The bright top edge makes the "surface" readable. */
+.gauge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(25% - 1px),
+    var(--tick) calc(25% - 1px) 25%
+  );
+  pointer-events: none;
+}
+
+/* The level itself, flat, with a sharp line for the surface. */
 .fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: -1;
-  background: linear-gradient(to top, var(--tone) 0%, color-mix(in srgb, var(--tone) 70%, transparent) 100%);
-  border-top: 3px solid color-mix(in srgb, var(--tone) 60%, white);
+  background: var(--tone);
+  border-top: 2px solid color-mix(in srgb, var(--tone) 55%, white);
   transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -37,10 +55,10 @@
 }
 
 .value {
-  font-size: clamp(2.2rem, 11vw, 3.2rem);
-  font-weight: 800;
-  font-variation-settings: "opsz" 96;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -106,8 +124,8 @@
 }
 
 .limitBar {
-  height: 8px;
-  border-radius: 4px;
+  height: 6px;
+  border-radius: 1px;
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -115,7 +133,6 @@
 .limitBar span {
   display: block;
   height: 100%;
-  border-radius: 4px;
   background: var(--tone);
 }
 
