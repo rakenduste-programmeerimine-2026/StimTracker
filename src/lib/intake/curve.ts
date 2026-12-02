@@ -42,7 +42,7 @@ function points(doses: readonly Dose[], substance: Substance, from: number, to: 
 }
 
 // The day's estimate as a curve, for the chart on the Today page.
-// Doses from earlier days are not loaded, so the curve starts at 0 at midnight.
+// Pass yesterday's doses too, so the curve starts at what was left at midnight.
 export function dayCurve(doses: readonly Dose[], substance: Substance, now: Date): DayCurve {
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();

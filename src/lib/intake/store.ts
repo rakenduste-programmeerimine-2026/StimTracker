@@ -2,10 +2,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import { addIntake as saveIntake, deleteIntake, listIntakes } from "@/app/intake/actions";
 import { clearRecentPicks } from "@/lib/intake/recent";
 import { NOT_FOUND, type Failure } from "@/lib/intake/results";
-import { startOfLocalDay } from "@/lib/intake/today";
+import { startOfRecentIntakes } from "@/lib/intake/today";
 import type { Intake, NewIntake } from "@/lib/intake/types";
 
-// The signed-in user's intakes for today, kept in memory for the pages.
+// The signed-in user's intakes since yesterday's midnight, kept in memory for
+// the pages. Yesterday's are needed because they can still be in the body
+// today (see summarizeToday); the pages show today's.
 // Reading and writing goes through the backend's Server Actions
 // (src/app/intake/actions.ts); they talk to Supabase and return Estonian
 // messages, which are shown as they are.
@@ -58,8 +60,8 @@ export function isPending(id: string): boolean {
   return id.startsWith("pending-");
 }
 
-// Loads today's intakes. "Today" starts at the user's own midnight, so the
-// browser sends the range (the server runs in UTC).
+// Loads the intakes since yesterday's midnight. Midnight is the user's own,
+// so the browser sends the range (the server runs in UTC).
 export async function loadIntakes(now: Date = new Date()): Promise<void> {
   const request = ++loadRequest;
   setState({ status: state.status === "ready" ? "ready" : "loading" });
@@ -67,7 +69,7 @@ export async function loadIntakes(now: Date = new Date()): Promise<void> {
   let result;
   try {
     result = await listIntakes(
-      startOfLocalDay(now).toISOString(),
+      startOfRecentIntakes(now).toISOString(),
       new Date(now.getTime() + CLOCK_SLACK_MS).toISOString(),
     );
   } catch {

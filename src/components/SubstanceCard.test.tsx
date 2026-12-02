@@ -11,6 +11,7 @@ const summary = (remainingShare: number): SubstanceSummary => ({
   takenMg: 22,
   remainingMg: 22 * remainingShare,
   remainingShare,
+  carriedMg: 0,
 });
 
 describe("SubstanceCard", () => {
