@@ -24,6 +24,7 @@ export type Database = {
           taken_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_mg: number
           created_at?: string
@@ -51,6 +52,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           caffeine_limit_mg?: number | null
           nicotine_limit_mg?: number | null
@@ -70,7 +72,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
