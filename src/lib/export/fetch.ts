@@ -13,6 +13,9 @@ export const PAGE_SIZE = 1000;
 // and the export stops instead of keeping the server busy.
 export const MAX_PAGES = 50;
 
+// Shown when the export fails; the database error is only logged.
+export const EXPORT_FAILED = "Andmete allalaadimine ebaõnnestus. Proovi uuesti.";
+
 export type DbError = { code?: string; message: string };
 export type FetchAllResult = { ok: true; intakes: Intake[] } | { ok: false; error: DbError };
 
