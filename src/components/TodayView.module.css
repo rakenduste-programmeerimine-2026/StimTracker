@@ -1,9 +1,8 @@
 .title {
   margin: 12px 0 2px;
-  font-size: 2.4rem;
-  font-weight: 800;
-  font-variation-settings: "opsz" 96;
-  letter-spacing: -0.035em;
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .date {
@@ -24,7 +23,7 @@
   gap: 12px;
   margin-top: 16px;
   padding: 14px 16px;
-  border-radius: 20px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
@@ -35,7 +34,7 @@
 .cta {
   flex: none;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   background: var(--text);
   color: var(--bg);
   font-weight: 700;
@@ -61,7 +60,7 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
 }
@@ -75,7 +74,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: var(--danger);
   color: #fff;
   font-weight: 650;
@@ -87,7 +86,7 @@
   gap: 18px;
   margin-top: 12px;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 

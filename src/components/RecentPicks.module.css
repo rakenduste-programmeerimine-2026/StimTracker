@@ -31,10 +31,12 @@
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--tone-dim);
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   background: var(--surface);
   cursor: pointer;
-  transition: transform 0.1s, background-color 0.15s;
+  transition:
+    transform 0.1s,
+    background-color 0.15s;
 }
 
 .chip:active {

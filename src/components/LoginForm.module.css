@@ -4,14 +4,14 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 20px;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 
 .mode {
   min-height: 44px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: none;
   font-weight: 650;
   color: var(--muted);
@@ -41,7 +41,7 @@
   min-height: 52px;
   padding: 12px 14px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
 }
 
@@ -63,7 +63,7 @@
 .alert {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
 }
@@ -71,16 +71,16 @@
 .notice {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--nicotine-dim);
+  border-radius: var(--r-sm);
+  background: var(--ok-dim);
 }
 
 .submit {
   min-height: 54px;
   border: 0;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--caffeine), var(--nicotine));
-  color: var(--on-accent);
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
   font-weight: 750;
   font-size: 1.05rem;
   cursor: pointer;
