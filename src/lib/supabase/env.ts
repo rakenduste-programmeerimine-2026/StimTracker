@@ -26,13 +26,31 @@ export function isSecretKey(key: string): boolean {
   }
 }
 
+// Session tokens are sent to this URL, so it must use https. Only a local
+// Supabase (npx supabase start) runs on plain http, on this computer.
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
+export function isSafeSupabaseUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol === "https:") return true;
+  return parsed.protocol === "http:" && LOCAL_HOSTS.includes(parsed.hostname);
+}
+
 // The settings, or null while .env.local has not been filled in yet.
-// A secret key always throws, even here.
+// A secret key or a plain http URL always throws, even here.
 export function readSupabaseEnv(): SupabaseEnv | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) return null;
+  if (!isSafeSupabaseUrl(url)) {
+    throw new Error("NEXT_PUBLIC_SUPABASE_URL must start with https:// (plain http only for a local Supabase).");
+  }
   if (isSecretKey(publishableKey)) {
     throw new Error(
       "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key (sb_publishable_...).",
