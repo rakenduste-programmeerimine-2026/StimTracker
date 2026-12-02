@@ -30,6 +30,20 @@ export function createFakeIntakeActions(initial: Intake[] = []) {
         .map((r) => ({ ...r }));
       return { ok: true as const, intakes };
     },
+    // Same contract as the real action (src/app/intake/actions.ts), 50 per page.
+    async listIntakePage(request: { before?: { takenAt: string; id: string } | null; limit?: number } = {}) {
+      const failure = take();
+      if (failure) return failure;
+      const limit = request.limit ?? 50;
+      const before = request.before;
+      const older = rows
+        .filter((r) => !before || r.takenAt < before.takenAt || (r.takenAt === before.takenAt && r.id < before.id))
+        .sort((a, b) => b.takenAt.localeCompare(a.takenAt) || b.id.localeCompare(a.id))
+        .map((r) => ({ ...r }));
+      const page = older.slice(0, limit);
+      const last = page.at(-1);
+      return { ok: true as const, intakes: page, next: older.length > limit && last ? { takenAt: last.takenAt, id: last.id } : null };
+    },
     async addIntake(input: NewIntake) {
       const failure = take();
       if (failure) return failure;
