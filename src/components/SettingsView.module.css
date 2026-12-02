@@ -173,3 +173,42 @@
   border-color: color-mix(in srgb, var(--danger) 60%, transparent);
   color: var(--danger);
 }
+
+.gap {
+  margin-top: 20px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dangerZone {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  border-radius: 14px;
+}
+
+.dangerText {
+  margin: 0;
+}
+
+.confirmDanger {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.confirmDanger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
