@@ -26,16 +26,18 @@ beforeEach(() => {
     { id: id(1), substance: "caffeine", amountMg: 95, takenAt: at(8), label: "Kohv" },
     { id: id(2), substance: "nicotine", amountMg: 3, takenAt: at(12), label: "Snus" },
     { id: id(3), substance: "caffeine", amountMg: 63, takenAt: at(20, 24), label: "Eilne" },
+    { id: id(4), substance: "caffeine", amountMg: 63, takenAt: at(20, 23), label: "Üleeilne" },
   ]);
   resetIntakeStore();
 });
 
 describe("intake store", () => {
-  it("loads today's intakes from local midnight, newest first", async () => {
+  it("loads the intakes since yesterday's midnight, newest first", async () => {
     expect(getIntakeState().status).toBe("idle");
     await loadIntakes(now);
     expect(getIntakeState().status).toBe("ready");
-    expect(getIntakeState().intakes.map((i) => i.label)).toEqual(["Snus", "Kohv"]);
+    // Yesterday's can still be in the body today; the day before is not loaded.
+    expect(getIntakeState().intakes.map((i) => i.label)).toEqual(["Snus", "Kohv", "Eilne"]);
   });
 
   it("shows the server's message when loading fails", async () => {
@@ -58,7 +60,7 @@ describe("intake store", () => {
     const saved = await pending;
     expect(saved).toMatchObject({ label: "Energiajook", amountMg: 80 });
     expect(getIntakeState().intakes[0].id).toBe(saved!.id);
-    expect(db.rows).toHaveLength(4);
+    expect(db.rows).toHaveLength(5);
   });
 
   it("takes a refused intake back and shows the field message", async () => {
@@ -67,7 +69,7 @@ describe("intake store", () => {
     const saved = await addIntake({ substance: "caffeine", amountMg: 80, takenAt: at(14), label: "Energiajook" });
 
     expect(saved).toBeNull();
-    expect(getIntakeState().intakes).toHaveLength(2);
+    expect(getIntakeState().intakes).toHaveLength(3);
     expect(getIntakeState().error).toBe("Aeg ei saa olla tulevikus.");
   });
 
@@ -78,7 +80,7 @@ describe("intake store", () => {
 
     db.failNext({ ok: false, message: "Salvestamine ebaõnnestus. Proovi uuesti." });
     expect(await removeIntake(id(2))).toBe(false);
-    expect(getIntakeState().intakes.map((i) => i.id)).toEqual([id(2)]);
+    expect(getIntakeState().intakes.map((i) => i.id)).toEqual([id(2), id(3)]);
     expect(getIntakeState().error).toBe("Salvestamine ebaõnnestus. Proovi uuesti.");
 
     dismissIntakeError();
