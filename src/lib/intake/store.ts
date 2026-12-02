@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { addIntake as saveIntake, deleteIntake, listIntakes } from "@/app/intake/actions";
+import { clearRecentPicks } from "@/lib/intake/recent";
 import { NOT_FOUND, type Failure } from "@/lib/intake/results";
 import { startOfLocalDay } from "@/lib/intake/today";
 import type { Intake, NewIntake } from "@/lib/intake/types";
@@ -134,7 +135,9 @@ export function dismissIntakeError(): void {
 }
 
 // Forget everything, so the next user who logs in on this device starts clean.
+// This includes the recent amounts kept in this browser (src/lib/intake/recent.ts).
 export function resetIntakeStore(): void {
+  clearRecentPicks();
   state = INITIAL;
   loadRequest++;
   listeners.forEach((listener) => listener());

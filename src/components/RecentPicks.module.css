@@ -1,0 +1,53 @@
+.recent {
+  margin-bottom: 22px;
+}
+
+.heading {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.caffeine {
+  --tone: var(--caffeine);
+  --tone-dim: var(--caffeine-dim);
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+  --tone-dim: var(--nicotine-dim);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--tone-dim);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+.chip:active {
+  transform: scale(0.97);
+  background: var(--tone-dim);
+}
+
+.label {
+  font-weight: 650;
+}
+
+.amount {
+  color: var(--tone);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}

@@ -15,7 +15,10 @@ beforeEach(() => {
   db = resetFakeIntakeActions();
   resetIntakeStore();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 describe("AddIntakeView", () => {
   it("saves a preset with one tap and confirms it", async () => {
@@ -51,5 +54,30 @@ describe("AddIntakeView", () => {
 
     await waitFor(() => expect(db.rows).toEqual([]));
     expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("offers a hand-made amount again with one tap", async () => {
+    render(<AddIntakeView />);
+    await userEvent.click(screen.getByRole("button", { name: "Muu kogus või aeg" }));
+    await userEvent.type(screen.getByLabelText("Kogus (mg)"), "160");
+    await userEvent.click(screen.getByRole("button", { name: "Lisa" }));
+
+    const again = await screen.findByRole("button", { name: "Lisa uuesti Kofeiin, 160 mg kofeiin" });
+    await userEvent.click(again);
+    await waitFor(() => expect(db.rows).toHaveLength(2));
+    expect(db.rows[1]).toMatchObject({ substance: "caffeine", amountMg: 160 });
+  });
+
+  it("does not repeat presets among the recent amounts", async () => {
+    render(<AddIntakeView />);
+    await userEvent.click(screen.getByRole("button", { name: "Lisa Kohv, 95 mg" }));
+    await screen.findByText(/Lisatud: Kohv/);
+    expect(screen.queryByRole("region", { name: "Viimati lisatud" })).toBeNull();
+  });
+
+  it("shows recent amounts saved earlier on this device", async () => {
+    window.localStorage.setItem("stimtracker.recent", JSON.stringify([{ substance: "nicotine", amountMg: 11, label: "Garant Extreme" }]));
+    render(<AddIntakeView />);
+    expect(await screen.findByRole("button", { name: "Lisa uuesti Garant Extreme, 11 mg nikotiin" })).toBeTruthy();
   });
 });

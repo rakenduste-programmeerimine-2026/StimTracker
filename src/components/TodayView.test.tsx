@@ -69,4 +69,34 @@ describe("TodayView", () => {
     const nicotine = screen.getByRole("article", { name: "Nikotiin" });
     expect(within(nicotine).queryByRole("meter", { name: /päevalimiidist/ })).toBeNull();
   });
+
+  it("says when the caffeine will be low enough for sleep", () => {
+    // 160 mg in the body at 15:00 -> 50 mg after 5 * log2(3.2) h = 8 h 23 min
+    render(<TodayView intakes={[intake("caffeine", 160, 10), intake("caffeine", 80, 15)]} now={now} />);
+    expect(screen.getByRole("heading", { name: "Uneks valmis kell 23:25" })).toBeTruthy();
+  });
+
+  it("says caffeine is already low", () => {
+    render(<TodayView intakes={[intake("caffeine", 40, 9)]} now={now} />);
+    expect(screen.getByRole("heading", { name: "Uneks valmis" })).toBeTruthy();
+    expect(screen.getByText(/see ei tohiks und segada/)).toBeTruthy();
+  });
+
+  it("does not talk about sleep without caffeine today", () => {
+    render(<TodayView intakes={[intake("nicotine", 3, 12)]} now={now} />);
+    expect(screen.queryByRole("heading", { name: /Uneks valmis/ })).toBeNull();
+  });
+
+  it("draws the day only for substances taken today", () => {
+    render(<TodayView intakes={[intake("caffeine", 100, 9)]} now={now} />);
+    const section = screen.getByRole("region", { name: "Päeva jooksul" });
+    const charts = within(section).getAllByRole("img");
+    expect(charts).toHaveLength(1);
+    expect(charts[0].getAttribute("aria-label")).toMatch(/^Kofeiin kehas täna/);
+  });
+
+  it("draws nothing on an empty day", () => {
+    render(<TodayView intakes={[]} now={now} />);
+    expect(screen.queryByRole("region", { name: "Päeva jooksul" })).toBeNull();
+  });
 });

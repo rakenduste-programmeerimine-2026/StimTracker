@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import DayChart from "@/components/DayChart";
+import SleepHint from "@/components/SleepHint";
 import SubstanceCard from "@/components/SubstanceCard";
 import { useNow } from "@/lib/hooks/useNow";
+import { dayCurve } from "@/lib/intake/curve";
 import { loadIntakes, useIntakes } from "@/lib/intake/store";
-import { summarizeToday } from "@/lib/intake/today";
+import { summarizeToday, todaysIntakes } from "@/lib/intake/today";
 import type { Intake } from "@/lib/intake/types";
 import { useSettings } from "@/lib/settings/store";
 import { limitFor, type Settings } from "@/lib/settings/types";
@@ -34,6 +37,7 @@ export default function TodayView(props: Props) {
 
   const summaries = summarizeToday(intakes, now);
   const nothingToday = status === "ready" && summaries.every((s) => s.count === 0);
+  const caffeine = summaries.find((s) => s.substance === "caffeine");
 
   return (
     <>
@@ -62,6 +66,25 @@ export default function TodayView(props: Props) {
           <SubstanceCard key={summary.substance} summary={summary} limitMg={limitFor(settings, summary.substance)} />
         ))}
       </div>
+
+      {caffeine && caffeine.count > 0 && <SleepHint remainingMg={caffeine.remainingMg} now={now} />}
+
+      {summaries.some((s) => s.count > 0) && (
+        <section className={styles.curves} aria-labelledby="curves-title">
+          <h2 id="curves-title" className={styles.sectionTitle}>
+            Päeva jooksul
+          </h2>
+          {summaries
+            .filter((s) => s.count > 0)
+            .map((s) => {
+              const doses = todaysIntakes(intakes, now)
+                .filter((i) => i.substance === s.substance)
+                .map((i) => ({ amountMg: i.amountMg, takenAt: new Date(i.takenAt) }));
+              return <DayChart key={s.substance} substance={s.substance} curve={dayCurve(doses, s.substance, now)} now={now} />;
+            })}
+          <p className={styles.legend}>Katkendjoon näitab, kuidas kogus langeb, kui rohkem ei lisa.</p>
+        </section>
+      )}
 
       {nothingToday && (
         <div className={styles.empty}>
