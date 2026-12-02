@@ -18,6 +18,9 @@ export const SECURITY_HEADERS: Header[] = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   // A window opened from another site cannot reach into the app.
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // Other sites cannot load the app's responses (e.g. as an image or a
+  // script) to read details from them.
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
 
 // Tells the browser to use only https for this site for two years, so a
