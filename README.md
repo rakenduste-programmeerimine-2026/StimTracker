@@ -22,6 +22,11 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | TypeScripti kontroll |
 | `npm test` | Vitesti testid |
 
+## Dokumentatsioon
+
+- [`docs/DATABASE.md`](docs/DATABASE.md) — tabelid, RLS ja valmis päringud
+- [`docs/BACKEND.md`](docs/BACKEND.md) — Server Actionid, sisselogimine, eksport ja turvareeglid
+
 ## Töövoog
 
 - Iga muudatus algab issue'st, branch on `<tüüp>/<issue nr>-<lühinimi>` (nt `feat/4-today-page`).
