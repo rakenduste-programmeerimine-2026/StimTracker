@@ -25,6 +25,19 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ code: "session_not_found", message: "Session not found" }, "update")).toMatch(/aegunud/);
   });
 
+  it("explains addresses Supabase cannot send mail to", () => {
+    expect(authErrorMessage({ code: "email_address_invalid", status: 400, message: "Email address is invalid" }, "sign up")).toMatch(
+      /Kontrolli aadressi/,
+    );
+    expect(
+      authErrorMessage({ code: "email_address_not_authorized", status: 400, message: "Email address not authorized" }, "reset"),
+    ).toMatch(/ei saa praegu kirju saata/);
+  });
+
+  it("asks to sign in again when the account behind the session is gone", () => {
+    expect(authErrorMessage({ code: "user_not_found", status: 403, message: "User not found" }, "update")).toMatch(/aegunud/);
+  });
+
   it("treats HTTP 429 without a known code as too many attempts", () => {
     expect(authErrorMessage({ status: 429, message: "Too many requests" }, "sign in")).toMatch(/Liiga palju katseid/);
   });
