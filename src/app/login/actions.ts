@@ -49,7 +49,10 @@ export async function signUp(_prev: ActionState<CredentialField>, formData: Form
 
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signOut();
+  // Only this device. Supabase's default (scope "global") would also sign
+  // out the user's phone and other browsers; that is what "Logi kõikjalt
+  // välja" (src/app/account/actions.ts) is for.
+  const { error } = await supabase.auth.signOut({ scope: "local" });
   // Even if Supabase fails, the local cookies are cleared, so the user
   // ends up signed out on this device.
   if (error) authErrorMessage(error, "sign out");

@@ -151,9 +151,9 @@ describe("signUp", () => {
 });
 
 describe("signOut", () => {
-  it("signs out and goes to the login page", async () => {
+  it("signs out this device only and goes to the login page", async () => {
     expect(await redirectOf(signOut())).toBe("/login");
-    expect(auth.signOut).toHaveBeenCalled();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
