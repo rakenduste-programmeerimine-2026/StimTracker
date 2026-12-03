@@ -49,3 +49,40 @@ Kõik Server Actionid tagastavad sama kujuga vastuse, mitte ei viska viga:
 - „Täna“ ja „see nädal“ arvutab brauser, sest server töötab UTC-s ega tea kasutaja keskööd. Brauser saadab vahemiku (`src/lib/intake/today.ts`, `weekRange` failis `src/lib/stats/week.ts`).
 - Ajaloo lehe jaoks rühmitab `groupByDay` (`src/lib/intake/history.ts`) laaditud lehed kohalike päevade kaupa koos päeva summadega; sama kirje kahelt lehelt läheb arvesse üks kord.
 - Statistika arvutused on failides `src/lib/stats/` (päeva summad, nädala kokkuvõte, limiidi ületamised, võrdlus eelmise nädalaga).
+
+## Seaded, konto ja eksport
+
+### Päevalimiidid — `src/app/settings/actions.ts`
+
+| Action | Sisend | Vastus |
+| --- | --- | --- |
+| `getSettings()` | — | `{ ok, settings }`; kasutajal pole veel rida → mõlemad limiidid `null` |
+| `saveSettings(settings)` | `{ caffeineLimitMg, nicotineLimitMg }`, kumbki täisarv või `null` | `{ ok, settings }` (nii, nagu salvestati) |
+
+Mõlemad väljad peavad olema saadetud (puuduv väli ei tähenda „limiiti pole“). Lubatud vahemikud on samad mis tabelis: kofeiin 1–2000 mg, nikotiin 1–200 mg (`LIMIT_RANGE` failis `src/lib/settings/types.ts`).
+
+### Konto — `src/app/account/actions.ts`
+
+| Action | Sisend | Vastus |
+| --- | --- | --- |
+| `getAccount()` | — | `{ ok, account: { email } }` |
+| `signOutEverywhere()` | — | logib välja kõikjal ja suunab `/login`-i |
+| `deleteMyData(prev, formData)` | vormiväli `confirm` = `KUSTUTA` | kustutab kõik kasutaja tarbimised; konto ja päevalimiidid jäävad alles |
+| `deleteAccount(prev, formData)` | vormiväli `confirm` = `KUSTUTA` | kustutab konto koos kõigi andmetega ja suunab `/login?account=deleted` |
+
+- `KUSTUTA` võib olla mis tahes suurtähtedega; ilma selleta ei kustutata midagi.
+- `deleteAccount` kutsub andmebaasi funktsiooni `delete_my_account()` (vt [`DATABASE.md`](DATABASE.md)). See kustutab alati ainult kutsuja enda konto; tarbimised ja seaded kustuvad kaasa. Pärast seda kustutatakse selle seadme küpsised.
+- Teised seadmed logitakse välja hiljemalt siis, kui nende sessiooni token aegub (Supabase'is vaikimisi tund). Andmeid nad selle aja jooksul enam ei näe.
+
+### Andmete eksport — `GET /api/export`
+
+Laeb alla kõik kasutaja tarbimised CSV-failina (`stimtracker-AAAA-KK-PP.csv`). Lehel piisab lingist:
+
+```tsx
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+<a href={`/api/export?tz=${encodeURIComponent(tz)}`} download>Lae andmed alla</a>
+```
+
+- Veerud: aeg UTC-s, kohalik aeg (`tz` järgi, tundmatu vöönd → UTC), aine, kogus, nimetus. Eraldaja on semikoolon ja kümnendmurrud komaga, faili alguses BOM — nii avab Eesti Excel selle õigesti.
+- Lahtrid, mis algavad `=`, `+`, `-` või `@`-ga, saavad ette ülakoma, et tabelarvutus neid valemina ei käivitaks.
+- Vastus ei jää ühtegi vahemällu (`Cache-Control: private, no-store`). Sisselogimata kasutaja suunatakse `/login`-i.
