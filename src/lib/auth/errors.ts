@@ -18,6 +18,13 @@ const MESSAGES: Record<string, string> = {
   reauthentication_needed: "Turvalisuse huvides logi uuesti sisse ja muuda siis parooli.",
   session_not_found: "Sessioon on aegunud. Logi uuesti sisse.",
   session_expired: "Sessioon on aegunud. Logi uuesti sisse.",
+  // The session belongs to an account that was deleted (e.g. on another device).
+  user_not_found: "Sessioon on aegunud. Logi uuesti sisse.",
+  // Supabase refuses addresses whose domain cannot receive mail.
+  email_address_invalid: "Sellele e-posti aadressile ei saa kirju saata. Kontrolli aadressi.",
+  // Supabase's own mail server only sends to the project team's addresses
+  // until the project has its own SMTP server (see docs/BACKEND.md).
+  email_address_not_authorized: "Sellele aadressile ei saa praegu kirju saata. Proovi hiljem uuesti.",
 };
 
 export function authErrorMessage(error: AuthErrorLike, context: string): string {
