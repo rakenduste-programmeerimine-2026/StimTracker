@@ -53,3 +53,9 @@
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
+
+/* An amount and its favorite star. */
+.item {
+  display: inline-flex;
+  gap: 4px;
+}
