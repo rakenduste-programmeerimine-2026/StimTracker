@@ -32,7 +32,7 @@ export const MAX_MG: Record<Substance, number> = {
 
 // A clock that is a bit ahead should not block logging "now".
 const FUTURE_TOLERANCE_MS = 60 * 1000;
-const MAX_LABEL_LENGTH = 60;
+export const MAX_LABEL_LENGTH = 60;
 
 export const DEFAULT_LABEL: Record<Substance, string> = {
   caffeine: "Kofeiin",
