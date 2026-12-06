@@ -50,6 +50,19 @@ Kõik Server Actionid tagastavad sama kujuga vastuse, mitte ei viska viga:
 - Ajaloo lehe jaoks rühmitab `groupByDay` (`src/lib/intake/history.ts`) laaditud lehed kohalike päevade kaupa koos päeva summadega; sama kirje kahelt lehelt läheb arvesse üks kord.
 - Statistika arvutused on failides `src/lib/stats/` (päeva summad, nädala kokkuvõte, limiidi ületamised, võrdlus eelmise nädalaga).
 
+## Lemmikud — `src/app/favorites/actions.ts`
+
+Lisa lehe lemmiktooted (nt „Monster 160 mg“), mida saab ühe vajutusega uuesti lisada. Leping (tüübid ja teated) on failis `src/lib/favorites/types.ts`.
+
+| Action | Sisend | Vastus |
+| --- | --- | --- |
+| `listFavorites()` | — | `{ ok, favorites }`, vanemad ees, et nupud ei hüppaks |
+| `addFavorite(input)` | `{ substance, label, amountMg }` | `{ ok, favorite }` (koos `id`-ga); sama toode teist korda → `FAVORITE_EXISTS`, üle 12 → `FAVORITES_FULL` |
+| `deleteFavorite(id)` | UUID | `{ ok }`; juba kustutatud lemmik on ka `ok` |
+
+- Sisendi reeglid on samad mis tarbimisel (`src/lib/favorites/input.ts`): tuntud aine, kogus üle 0 ja kuni aine maksimumini, nimetus 1–60 märki ilma reavahetusteta.
+- Sama toode = sama aine, kogus ja nimetus, suurtähti ja tühikuid arvestamata (`sameProduct`). `addFavorite` võrdleb uut toodet kasutaja salvestatud lemmikutega enne lisamist; kui kaks vajutust jõuavad korraga kohale, peatab teise tabeli unique-reegel (viga `23505` → `FAVORITE_EXISTS`).
+
 ## Seaded, konto ja eksport
 
 ### Päevalimiidid — `src/app/settings/actions.ts`
@@ -67,11 +80,11 @@ Mõlemad väljad peavad olema saadetud (puuduv väli ei tähenda „limiiti pole
 | --- | --- | --- |
 | `getAccount()` | — | `{ ok, account: { email } }` |
 | `signOutEverywhere()` | — | logib välja kõikjal ja suunab `/login`-i |
-| `deleteMyData(prev, formData)` | vormiväli `confirm` = `KUSTUTA` | kustutab kõik kasutaja tarbimised; konto ja päevalimiidid jäävad alles |
+| `deleteMyData(prev, formData)` | vormiväli `confirm` = `KUSTUTA` | kustutab kõik kasutaja tarbimised; konto, päevalimiidid ja lemmikud jäävad alles |
 | `deleteAccount(prev, formData)` | vormiväli `confirm` = `KUSTUTA` | kustutab konto koos kõigi andmetega ja suunab `/login?account=deleted` |
 
 - `KUSTUTA` võib olla mis tahes suurtähtedega; ilma selleta ei kustutata midagi.
-- `deleteAccount` kutsub andmebaasi funktsiooni `delete_my_account()` (vt [`DATABASE.md`](DATABASE.md)). See kustutab alati ainult kutsuja enda konto; tarbimised ja seaded kustuvad kaasa. Pärast seda kustutatakse selle seadme küpsised.
+- `deleteAccount` kutsub andmebaasi funktsiooni `delete_my_account()` (vt [`DATABASE.md`](DATABASE.md)). See kustutab alati ainult kutsuja enda konto; tarbimised, seaded ja lemmikud kustuvad kaasa. Pärast seda kustutatakse selle seadme küpsised.
 - Teised seadmed logitakse välja hiljemalt siis, kui nende sessiooni token aegub (Supabase'is vaikimisi tund). Andmeid nad selle aja jooksul enam ei näe.
 
 ### Andmete eksport — `GET /api/export`
