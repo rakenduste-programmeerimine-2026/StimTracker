@@ -1,0 +1,124 @@
+.favorites {
+  margin-bottom: 24px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.edit {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Two buttons a row on a phone: bigger targets than the recent chips,
+   since these are the ones used every day. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caffeine {
+  --tone: var(--caffeine);
+  --tone-dim: var(--caffeine-dim);
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+  --tone-dim: var(--nicotine-dim);
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--tone-dim);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:active {
+  background: var(--tone-dim);
+}
+
+.label {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  color: var(--tone);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.removing {
+  border-style: dashed;
+  border-left-style: solid;
+}
+
+.remove {
+  color: var(--danger);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  border-radius: var(--r-sm);
+}
+
+.problem p {
+  margin: 0;
+}
+
+.problem button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+}

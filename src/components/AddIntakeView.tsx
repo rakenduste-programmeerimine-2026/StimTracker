@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FavoritePicks from "@/components/FavoritePicks";
 import IntakeForm from "@/components/IntakeForm";
 import PresetButtons from "@/components/PresetButtons";
 import RecentPicks from "@/components/RecentPicks";
+import type { Favorite } from "@/lib/favorites/types";
 import { formatMg } from "@/lib/intake/labels";
 import { useRecentPicks, type RecentPick } from "@/lib/intake/recent";
 import { addIntake, removeIntake } from "@/lib/intake/store";
@@ -32,8 +34,8 @@ export default function AddIntakeView() {
     remember({ substance: saved.substance, amountMg: saved.amountMg, label: saved.label });
   }
 
-  function addAgain(pick: RecentPick) {
-    void add({ ...pick, takenAt: new Date().toISOString() });
+  function addAgain(pick: RecentPick | Favorite) {
+    void add({ substance: pick.substance, amountMg: pick.amountMg, label: pick.label, takenAt: new Date().toISOString() });
   }
 
   function undo() {
@@ -44,6 +46,8 @@ export default function AddIntakeView() {
   return (
     <>
       <h1 className={styles.title}>Lisa</h1>
+
+      <FavoritePicks onPick={addAgain} />
 
       <RecentPicks picks={recent} onPick={addAgain} />
 
