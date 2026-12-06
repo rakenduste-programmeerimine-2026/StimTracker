@@ -153,3 +153,34 @@ describe("addFavorite", () => {
     expect(await actions.addFavorite(product)).toEqual({ ok: false, message: "Lemmiku salvestamine ebaõnnestus. Proovi uuesti." });
   });
 });
+
+describe("deleteFavorite", () => {
+  it("deletes the favorite with this id", async () => {
+    db.results.push({ data: null, error: null });
+
+    expect(await actions.deleteFavorite(ID)).toEqual({ ok: true });
+    const [q] = db.queries;
+    expect(calls(q, "from")[0].args).toEqual(["favorites"]);
+    expect(calls(q, "delete")).toHaveLength(1);
+    expect(calls(q, "eq")[0].args).toEqual(["id", ID]);
+  });
+
+  it("rejects an id that is not a UUID without touching the database", async () => {
+    for (const id of ["", "1", "abc; drop table favorites", null as unknown as string]) {
+      expect(await actions.deleteFavorite(id)).toEqual({ ok: false, message: "Andmed on vigased. Värskenda lehte ja proovi uuesti." });
+    }
+    expect(db.queries).toHaveLength(0);
+  });
+
+  it("asks to sign in when row level security refuses", async () => {
+    db.results.push({ data: null, error: { code: "42501", message: "permission denied for table favorites" } });
+
+    expect(await actions.deleteFavorite(ID)).toEqual({ ok: false, message: "Logi sisse, et lemmikuid salvestada ja näha." });
+  });
+
+  it("shows a general message when deleting fails", async () => {
+    db.results.push({ data: null, error: { code: "XX000", message: "boom" } });
+
+    expect(await actions.deleteFavorite(ID)).toEqual({ ok: false, message: "Lemmiku eemaldamine ebaõnnestus. Proovi uuesti." });
+  });
+});

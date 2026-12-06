@@ -6,7 +6,6 @@ import { FAVORITE_COLUMNS, rowToFavorite, rowsToFavorites, toFavoriteInsert } fr
 import {
   FAVORITE_EXISTS,
   FAVORITES_FULL,
-  FAVORITES_NOT_READY,
   MAX_FAVORITES,
   sameProduct,
   type AddFavoriteResult,
@@ -14,7 +13,7 @@ import {
   type ListFavoritesResult,
   type NewFavorite,
 } from "@/lib/favorites/types";
-import { INVALID_INPUT } from "@/lib/intake/input";
+import { INVALID_INPUT, parseIntakeId } from "@/lib/intake/input";
 import { createClient } from "@/lib/supabase/server";
 
 // Server Actions for the favorite products on the Add page (contract in
@@ -62,8 +61,18 @@ export async function addFavorite(input: NewFavorite): Promise<AddFavoriteResult
   return { ok: true, favorite: added };
 }
 
-// TEMPORARY until the next commits.
+// Deletes one of the user's favorites.
 export async function deleteFavorite(id: string): Promise<DeleteFavoriteResult> {
-  void id;
-  return { ok: false, message: FAVORITES_NOT_READY };
+  // Same check as deleteIntake: only a real id (UUID) reaches the database.
+  const favoriteId = parseIntakeId(id);
+  if (!favoriteId) return { ok: false, message: INVALID_INPUT };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("favorites").delete().eq("id", favoriteId);
+  if (error) return { ok: false, message: favoriteDbErrorMessage(error, "delete") };
+
+  // Nothing deleted means it was already gone (e.g. removed on another
+  // device), which is what the user wanted. Row level security hides other
+  // users' favorites, so those are never deleted.
+  return { ok: true };
 }
