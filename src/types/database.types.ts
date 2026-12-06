@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      favorites: {
+        Row: {
+          amount_mg: number
+          created_at: string
+          id: string
+          label: string
+          substance: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_mg: number
+          created_at?: string
+          id?: string
+          label: string
+          substance: string
+          user_id?: string
+        }
+        Update: {
+          amount_mg?: number
+          created_at?: string
+          id?: string
+          label?: string
+          substance?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       intakes: {
         Row: {
           amount_mg: number
