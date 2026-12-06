@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import FavoritePicks from "@/components/FavoritePicks";
+import FavoriteStar from "@/components/FavoriteStar";
 import IntakeForm from "@/components/IntakeForm";
 import PresetButtons from "@/components/PresetButtons";
 import RecentPicks from "@/components/RecentPicks";
-import type { Favorite } from "@/lib/favorites/types";
+import { addFavorite, findFavorite, removeFavorite, useFavorites } from "@/lib/favorites/store";
+import type { Favorite, NewFavorite } from "@/lib/favorites/types";
 import { formatMg } from "@/lib/intake/labels";
 import { useRecentPicks, type RecentPick } from "@/lib/intake/recent";
 import { addIntake, removeIntake } from "@/lib/intake/store";
@@ -18,6 +20,8 @@ export default function AddIntakeView() {
   const [lastAdded, setLastAdded] = useState<Intake | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [recent, remember] = useRecentPicks();
+  // Re-render when favorites change, so the stars stay right.
+  useFavorites();
 
   useEffect(() => {
     if (!lastAdded) return;
@@ -38,6 +42,12 @@ export default function AddIntakeView() {
     void add({ substance: pick.substance, amountMg: pick.amountMg, label: pick.label, takenAt: new Date().toISOString() });
   }
 
+  function toggleFavorite(product: NewFavorite) {
+    const saved = findFavorite(product);
+    if (saved) void removeFavorite(saved.id);
+    else void addFavorite(product);
+  }
+
   function undo() {
     if (lastAdded) void removeIntake(lastAdded.id);
     setLastAdded(null);
@@ -49,7 +59,12 @@ export default function AddIntakeView() {
 
       <FavoritePicks onPick={addAgain} />
 
-      <RecentPicks picks={recent} onPick={addAgain} />
+      <RecentPicks
+        picks={recent}
+        onPick={addAgain}
+        isFavorite={(pick) => Boolean(findFavorite(pick))}
+        onToggleFavorite={toggleFavorite}
+      />
 
       <PresetButtons
         onPick={(preset) =>
@@ -85,9 +100,14 @@ export default function AddIntakeView() {
       <div role="status" aria-live="polite">
         {lastAdded && (
           <div className={styles.toast}>
-            <span>
+            <span className={styles.toastText}>
               Lisatud: {lastAdded.label}, {formatMg(lastAdded.amountMg)}
             </span>
+            <FavoriteStar
+              name={`${lastAdded.label}, ${formatMg(lastAdded.amountMg)}`}
+              on={Boolean(findFavorite(lastAdded))}
+              onToggle={() => toggleFavorite(lastAdded)}
+            />
             <button type="button" className={styles.undo} onClick={undo}>
               Võta tagasi
             </button>
