@@ -77,7 +77,6 @@ Kasutaja seaded, üks rida kasutaja kohta. Praegu ainult valikulised päevalimii
 | kõik | sisselogimata (`anon`) | mitte midagi (viga `42501`) |
 | intakes | sisseloginud kasutaja | loeb, lisab ja kustutab **ainult enda** ridu; muuta ei saa (`42501`) — vale rida kustutatakse ja lisatakse uuesti |
 | user_settings | sisseloginud kasutaja | loeb, loob ja muudab **ainult enda** rida; kustutada ei saa (`42501`) — limiidi eemaldamiseks pane see `null`-iks |
-
 | konto | sisseloginud kasutaja | kustutab **ainult enda** konto koos kõigi andmetega funktsiooniga `delete_my_account()`; `anon` ei saa seda kutsuda (`42501`) |
 
 RLS-i ei pea koodis üle kontrollima: võõrad read lihtsalt ei tule päringus kaasa ja võõra rea kustutamine ei mõjuta midagi.
