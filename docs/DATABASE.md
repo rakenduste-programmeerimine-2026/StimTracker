@@ -41,6 +41,7 @@ npm run db:types
 ```
 auth.users 1─* intakes
 auth.users 1─1 user_settings   (rida võib puududa = limiite pole)
+auth.users 1─* favorites       (0–12 lemmiktoodet)
 ```
 
 ### `intakes`
@@ -70,6 +71,24 @@ Kasutaja seaded, üks rida kasutaja kohta. Praegu ainult valikulised päevalimii
 | nicotine_limit_mg | numeric \| null | päevalimiit; `null` = pole; muidu 1–200 |
 | updated_at | timestamptz | määrab andmebaas |
 
+### `favorites`
+
+Lemmiktooted, mida kasutaja lisab tihti (nt „Monster“ 160 mg). Lisa lehel lisab üks vajutus selle tarbimisena praeguse ajaga.
+
+| Veerg | Tüüp | Märkus |
+| --- | --- | --- |
+| id | uuid | genereeritakse ise |
+| user_id | uuid | täidetakse ise (`auth.uid()`); kliendi väärtust eiratakse |
+| substance | text | `caffeine` \| `nicotine` |
+| label | text | 1–60 märki, ilma reavahetuste ja muude juhtmärkideta |
+| amount_mg | numeric | samad piirid mis `intakes`: > 0; kofeiin ≤ 1000, nikotiin ≤ 100 |
+| created_at | timestamptz | määrab andmebaas; lemmikud näidatakse vanimast uuemani |
+
+- **Sama toode ainult üks kord:** aine + kogus + nimetus, kus nimetust võrreldakse ilma suurtähtede ja ümbritsevate tühikuteta („Monster“ = „ monster “). Teine lisamine annab vea `23505`. Sama nimi teise kogusega on teine toode.
+- **Kuni 12 lemmikut** kasutaja kohta (`MAX_FAVORITES` failis `src/lib/favorites/types.ts`). 13. lisamine annab vea `23514`. Rakendus kontrollib seda enne ise; andmebaas kaitseb päringute eest, mis rakendusest mööda lähevad.
+
+Rakenduse tüüp `Favorite` (`src/lib/favorites/types.ts`) on sama kuju camelCase'is; teisendus on failis `src/lib/favorites/rows.ts`.
+
 ## Õigused (RLS)
 
 | Tabel | Kes | Mida saab |
@@ -77,7 +96,7 @@ Kasutaja seaded, üks rida kasutaja kohta. Praegu ainult valikulised päevalimii
 | kõik | sisselogimata (`anon`) | mitte midagi (viga `42501`) |
 | intakes | sisseloginud kasutaja | loeb, lisab ja kustutab **ainult enda** ridu; muuta ei saa (`42501`) — vale rida kustutatakse ja lisatakse uuesti |
 | user_settings | sisseloginud kasutaja | loeb, loob ja muudab **ainult enda** rida; kustutada ei saa (`42501`) — limiidi eemaldamiseks pane see `null`-iks |
-
+| favorites | sisseloginud kasutaja | loeb, lisab ja kustutab **ainult enda** lemmikuid; muuta ei saa (`42501`) — vale lemmik kustutatakse ja lisatakse uuesti |
 | konto | sisseloginud kasutaja | kustutab **ainult enda** konto koos kõigi andmetega funktsiooniga `delete_my_account()`; `anon` ei saa seda kutsuda (`42501`) |
 
 RLS-i ei pea koodis üle kontrollima: võõrad read lihtsalt ei tule päringus kaasa ja võõra rea kustutamine ei mõjuta midagi.
@@ -86,7 +105,7 @@ Test `05_rls_everywhere` kontrollib, et igal `public` skeemi tabelil on RLS sees
 
 ## Konto kustutamine
 
-Rakendusel on ainult publishable võti, millega `auth.users` tabelit muuta ei saa. Seepärast teeb seda andmebaasi funktsioon `public.delete_my_account()` (`security definer`). See kustutab ainult kutsuja enda konto — id tuleb sessioonist, mitte argumendist. Tarbimised ja seaded kustuvad kaasa (`on delete cascade`).
+Rakendusel on ainult publishable võti, millega `auth.users` tabelit muuta ei saa. Seepärast teeb seda andmebaasi funktsioon `public.delete_my_account()` (`security definer`). See kustutab ainult kutsuja enda konto — id tuleb sessioonist, mitte argumendist. Tarbimised, seaded ja lemmikud kustuvad kaasa (`on delete cascade`).
 
 ```ts
 const { error } = await supabase.rpc('delete_my_account');
@@ -100,7 +119,8 @@ Pärast kustutamist on kõik kasutaja andmed läinud; tagasi neid ei saa. Kasuta
 | Kood | Millal |
 | --- | --- |
 | `42501` | pole sisse logitud või tegevus pole lubatud |
-| `23514` | piirang ei sobi (aine, kogus, nimetus või tulevikus olev aeg) |
+| `23514` | piirang ei sobi (aine, kogus, nimetus, tulevikus olev aeg või juba 12 lemmikut) |
+| `23505` | see toode on juba lemmikutes |
 | `23502` | kohustuslik väli puudub |
 
 Toores andmebaasi viga logitakse serveris, kasutajale näidatakse eestikeelset teadet (vt `intakeDbErrorMessage` failis `src/lib/intake/results.ts`).
@@ -140,6 +160,22 @@ await supabase
   .upsert({ caffeine_limit_mg: 400, nicotine_limit_mg: null }, { onConflict: 'user_id' })
   .select()
   .single();
+
+// Lemmikud, vanimad ees (nupud ei hüppa, kui uus lisandub)
+const { data: favorites } = await supabase
+  .from('favorites')
+  .select('id, substance, label, amount_mg, created_at')
+  .order('created_at', { ascending: true });
+
+// Lemmiku lisamine (user_id ja created_at täituvad ise; 23505 = juba olemas, 23514 = 12 täis)
+await supabase
+  .from('favorites')
+  .insert({ substance: 'caffeine', label: 'Monster', amount_mg: 160 })
+  .select()
+  .single();
+
+// Lemmiku eemaldamine
+await supabase.from('favorites').delete().eq('id', favoriteId);
 ```
 
 **Ajavöönd:** „täna“ algab kasutaja kohalikul keskööl. Server (nt Vercel) töötab UTC-s, seega päeva algust ei arvutata serveris `new Date()` põhjal — see tuleb brauserist (vt `startOfLocalDay` failis `src/lib/intake/today.ts`).
@@ -157,7 +193,7 @@ npx supabase stop
 
 `npx supabase start` näitab kohalikku URL-i ja publishable võtit — need lähevad kohaliku arenduse ajal `.env.local`-i.
 
-Seed'i testkasutaja (ainult kohalikus andmebaasis): `test@example.com` / `password123`, koos tänase ja eelmiste päevade tarbimistega ning kofeiini päevalimiidiga 400 mg (nikotiinil limiiti pole).
+Seed'i testkasutaja (ainult kohalikus andmebaasis): `test@example.com` / `password123`, koos tänase ja eelmiste päevade tarbimistega ning kofeiini päevalimiidiga 400 mg (nikotiinil limiiti pole) ja kahe lemmikuga („Monster“ ja „Snus“).
 
 ## Muudatuse soov
 
