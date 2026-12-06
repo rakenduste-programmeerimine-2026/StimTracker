@@ -84,3 +84,72 @@ describe("listFavorites", () => {
     expect(await actions.listFavorites()).toEqual({ ok: false, message: "Lemmikute laadimine ebaõnnestus. Proovi uuesti." });
   });
 });
+
+describe("addFavorite", () => {
+  const product = { substance: "caffeine" as const, label: "Monster", amountMg: 160 };
+  const otherRow = { ...monsterRow, id: "1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", label: "Red Bull", amount_mg: 80 };
+
+  it("checks the saved favorites, then inserts only the product and returns it", async () => {
+    db.results.push({ data: [otherRow], error: null }, { data: monsterRow, error: null });
+
+    const result = await actions.addFavorite({ ...product, label: "  Monster " });
+
+    expect(result).toEqual({ ok: true, favorite: monster });
+    const [check, insert] = db.queries;
+    expect(calls(check, "from")[0].args).toEqual(["favorites"]);
+    expect(calls(insert, "insert")[0].args).toEqual([{ substance: "caffeine", label: "Monster", amount_mg: 160 }]);
+    expect(calls(insert, "single")).toHaveLength(1);
+  });
+
+  it("never sends a user id, even if the browser adds one", async () => {
+    db.results.push({ data: [], error: null }, { data: monsterRow, error: null });
+
+    await actions.addFavorite({ ...product, user_id: "someone-else" } as typeof product);
+
+    expect(calls(db.queries[1], "insert")[0].args[0]).not.toHaveProperty("user_id");
+  });
+
+  it("rejects invalid input without touching the database", async () => {
+    const result = await actions.addFavorite({ ...product, amountMg: -1 });
+
+    expect(result).toEqual({ ok: false, message: "Andmed on vigased. Värskenda lehte ja proovi uuesti." });
+    expect(db.queries).toHaveLength(0);
+  });
+
+  it("refuses the same product twice, whatever the capitals", async () => {
+    db.results.push({ data: [monsterRow], error: null });
+
+    const result = await actions.addFavorite({ ...product, label: "MONSTER" });
+
+    expect(result).toEqual({ ok: false, message: "See on juba lemmikutes." });
+    expect(db.queries).toHaveLength(1);
+  });
+
+  it("refuses a new favorite when there are already 12", async () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => ({ ...otherRow, label: `Toode ${i}` }));
+    db.results.push({ data: twelve, error: null });
+
+    const result = await actions.addFavorite(product);
+
+    expect(result).toEqual({ ok: false, message: "Lemmikuid saab olla kuni 12. Eemalda mõni, et uus lisada." });
+    expect(db.queries).toHaveLength(1);
+  });
+
+  it("says it is already a favorite when the table's unique rule refuses", async () => {
+    db.results.push({ data: [], error: null }, { data: null, error: { code: "23505", message: "duplicate key value" } });
+
+    expect(await actions.addFavorite(product)).toEqual({ ok: false, message: "See on juba lemmikutes." });
+  });
+
+  it("asks to sign in when row level security refuses", async () => {
+    db.results.push({ data: null, error: { code: "42501", message: "permission denied for table favorites" } });
+
+    expect(await actions.addFavorite(product)).toEqual({ ok: false, message: "Logi sisse, et lemmikuid salvestada ja näha." });
+  });
+
+  it("shows a general message when saving fails", async () => {
+    db.results.push({ data: [], error: null }, { data: null, error: { code: "XX000", message: "boom" } });
+
+    expect(await actions.addFavorite(product)).toEqual({ ok: false, message: "Lemmiku salvestamine ebaõnnestus. Proovi uuesti." });
+  });
+});
