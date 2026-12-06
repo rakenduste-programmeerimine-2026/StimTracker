@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useState } from "react";
 import { signIn, signUp } from "@/app/login/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { NEXT_PARAM } from "@/lib/auth/next";
+import { resetFavoritesStore } from "@/lib/favorites/store";
 import { resetIntakeStore } from "@/lib/intake/store";
 import { resetSettingsStore } from "@/lib/settings/store";
 import type { CredentialField } from "@/lib/auth/validation";
@@ -30,6 +31,7 @@ export default function LoginForm({ next }: { next?: string }) {
   useEffect(() => {
     resetIntakeStore();
     resetSettingsStore();
+    resetFavoritesStore();
   }, []);
 
   return (

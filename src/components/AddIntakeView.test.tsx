@@ -5,15 +5,20 @@ import type { FakeIntakeActions } from "@/test/fakeIntakeActions";
 import { resetFakeIntakeActions } from "@/test/mockIntakeActions";
 
 vi.mock("@/app/intake/actions", async () => (await import("@/test/mockIntakeActions")).mockedActions);
+vi.mock("@/app/favorites/actions", async () => (await import("@/test/fakeFavoriteActions")).mockedFavoriteActions);
 
 import AddIntakeView from "@/components/AddIntakeView";
+import { resetFavoritesStore } from "@/lib/favorites/store";
 import { resetIntakeStore } from "@/lib/intake/store";
+import { favoritesDb, resetFakeFavorites } from "@/test/fakeFavoriteActions";
 
 let db: FakeIntakeActions;
 
 beforeEach(() => {
   db = resetFakeIntakeActions();
   resetIntakeStore();
+  resetFakeFavorites();
+  resetFavoritesStore();
 });
 afterEach(() => {
   cleanup();
@@ -79,5 +84,47 @@ describe("AddIntakeView", () => {
     window.localStorage.setItem("stimtracker.recent", JSON.stringify([{ substance: "nicotine", amountMg: 11, label: "Garant Extreme" }]));
     render(<AddIntakeView />);
     expect(await screen.findByRole("button", { name: "Lisa uuesti Garant Extreme, 11 mg nikotiin" })).toBeTruthy();
+  });
+
+  it("logs a favorite as an intake at the current time", async () => {
+    resetFakeFavorites([{ id: "a", substance: "caffeine", amountMg: 160, label: "Monster", createdAt: "2026-12-01T10:00:00.000Z" }]);
+    render(<AddIntakeView />);
+    await userEvent.click(await screen.findByRole("button", { name: "Lisa Monster, 160 mg kofeiin" }));
+
+    await waitFor(() => expect(db.rows).toMatchObject([{ substance: "caffeine", amountMg: 160, label: "Monster" }]));
+    expect(Math.abs(Date.parse(db.rows[0].takenAt) - Date.now())).toBeLessThan(60_000);
+  });
+
+  it("keeps the amount just added as a favorite with the star", async () => {
+    const user = userEvent.setup();
+    render(<AddIntakeView />);
+    await user.click(screen.getByRole("button", { name: "Lisa Kohv, 95 mg" }));
+    await user.click(await screen.findByRole("button", { name: "Lisa lemmikuks: Kohv, 95 mg" }));
+
+    await waitFor(() => expect(favoritesDb.rows).toMatchObject([{ substance: "caffeine", amountMg: 95, label: "Kohv" }]));
+    const star = screen.getByRole("button", { name: "Eemalda lemmikutest: Kohv, 95 mg" });
+    expect(star.getAttribute("aria-pressed")).toBe("true");
+    expect(await screen.findByRole("button", { name: "Lisa Kohv, 95 mg kofeiin" })).toBeTruthy();
+  });
+
+  it("stars a recent amount and unstars it again", async () => {
+    window.localStorage.setItem("stimtracker.recent", JSON.stringify([{ substance: "nicotine", amountMg: 11, label: "Garant Extreme" }]));
+    const user = userEvent.setup();
+    render(<AddIntakeView />);
+
+    await user.click(await screen.findByRole("button", { name: "Lisa lemmikuks: Garant Extreme, 11 mg" }));
+    await waitFor(() => expect(favoritesDb.rows).toHaveLength(1));
+
+    await user.click(screen.getByRole("button", { name: "Eemalda lemmikutest: Garant Extreme, 11 mg" }));
+    await waitFor(() => expect(favoritesDb.rows).toEqual([]));
+  });
+
+  it("shows why a favorite could not be saved", async () => {
+    window.localStorage.setItem("stimtracker.recent", JSON.stringify([{ substance: "nicotine", amountMg: 11, label: "Garant Extreme" }]));
+    render(<AddIntakeView />);
+    await screen.findByText(/Vajuta tähte/);
+    favoritesDb.failNext("Lemmikute salvestamine pole veel valmis.");
+    await userEvent.click(await screen.findByRole("button", { name: "Lisa lemmikuks: Garant Extreme, 11 mg" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("pole veel valmis");
   });
 });

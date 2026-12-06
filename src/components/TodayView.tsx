@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import DayChart from "@/components/DayChart";
+import QuickFavorites from "@/components/QuickFavorites";
 import SleepHint from "@/components/SleepHint";
 import SubstanceCard from "@/components/SubstanceCard";
 import { useNow } from "@/lib/hooks/useNow";
@@ -76,6 +77,9 @@ export default function TodayView(props: Props) {
           />
         ))}
       </div>
+
+      {/* Live page only: tests pass their own intakes and no favorites. */}
+      {!props.intakes && status === "ready" && <QuickFavorites />}
 
       {caffeine && <SleepHint remainingMg={caffeine.remainingMg} now={now} />}
 

@@ -1,0 +1,65 @@
+.quick {
+  margin-top: 12px;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* One row that scrolls sideways, so the gauges stay near the top. */
+.list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.caffeine {
+  --tone: var(--caffeine);
+  --tone-dim: var(--caffeine-dim);
+}
+
+.nicotine {
+  --tone: var(--nicotine);
+  --tone-dim: var(--nicotine-dim);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--tone-dim);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:active {
+  background: var(--tone-dim);
+}
+
+.label {
+  font-weight: 650;
+}
+
+.amount {
+  color: var(--tone);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.added {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
