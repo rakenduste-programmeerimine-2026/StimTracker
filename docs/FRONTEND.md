@@ -48,3 +48,61 @@ Kõik numbrid arvutatakse brauseris, kasutaja enda ajavööndis.
 - `src/lib/stats/`: nädala statistika (Uku).
 
 Need on hinnangud, mitte meditsiiniline nõuanne; UI ütleb seda Täna lehe allosas.
+
+## Komponendid
+
+| Komponent | Kasutus |
+| --- | --- |
+| `AppShell`, `BottomNav` | päis ja alumine menüü (Täna, Nädal, +, Ajalugu, Seaded) |
+| `SubstanceCard` | Täna lehe mõõtesilinder: tase, limiidi riba |
+| `SleepHint`, `DayChart`, `QuickFavorites` | Täna lehe kaardid |
+| `PresetButtons`, `RecentPicks`, `FavoritePicks`, `FavoriteStar`, `IntakeForm` | Lisa leht |
+| `HistoryView`, `StatsView`, `WeekChart` | ajalugu ja nädal |
+| `SettingsView`, `PasswordForm`, `DataExport`, `AccountActions` | seaded |
+| `LoginForm`, `ForgotPasswordForm`, `SignOutButton` | sisselogimine |
+| `StatusPage` | „Sellist lehte pole" ja „Midagi läks valesti" |
+| `Logo`, `ThemeToggle`, `IntakeErrorBanner` | üldised |
+
+Iga komponendi kõrval on `.module.css` ja `.test.tsx`.
+
+## Disain
+
+Tume teema on vaikimisi, hele on valikuline (`<html data-theme="light">`). Värvid ja mõõdud on muutujad failis `src/app/globals.css`; komponendid kasutavad ainult neid, mitte otse hex-väärtusi.
+
+| Muutuja | Tähendus |
+| --- | --- |
+| `--bg`, `--surface`, `--surface-2`, `--line` | taust, kaardid, eraldajad |
+| `--text`, `--muted` | põhitekst ja teisene tekst |
+| `--caffeine`, `--nicotine` (+ `-dim`) | ainete värvid logost: oranž ja tsüaan |
+| `--ok`, `--danger` | salvestatud / hoiatus ja kustutamine |
+| `--r-sm` (4 px), `--r-md` (6 px) | nurgad: nupud ja väljad / kaardid |
+| `--font-body`, `--font-display` | Barlow ja Barlow Condensed (pealkirjad ja suured numbrid) |
+
+Põhimõtted:
+
+- Väikesed nurgad, ilma gradientide ja varjudeta.
+- Aine värv kannab tähendust: kofeiin alati oranž, nikotiin tsüaan, ka graafikutes.
+- Nupud ja lingid vähemalt 44 × 44 px.
+- Ikoonid on SVG-d (mitte emoji); ainult kaunistavad ikoonid saavad `aria-hidden`.
+
+## UI reeglid
+
+- **Tekstid on eesti keeles.** Nupp ütleb, mis juhtub („Lisa", „Kustuta jäädavalt"), veateade ütleb, mis valesti läks ja mida teha.
+- **Vormid** kasutavad `noValidate` ja oma eestikeelseid teateid välja all (`aria-invalid`, `aria-describedby`). Väljad on kontrollitud (`value` + `onChange`), sest React 19 form action tühjendaks muidu väljad pärast saatmist.
+- **Kustutamine** küsib kinnitust: kirje puhul teine nupuvajutus, konto ja kõigi andmete puhul sõna KUSTUTA.
+- **Olekud**: igal andmeid laadival vaatel on laadimine, viga koos „Proovi uuesti" nupuga ja tühi olek, mis ütleb, mida edasi teha.
+- **Ligipääsetavus**: graafikutel on `role="img"` ja tekstiline kokkuvõte, tasemetel `role="meter"`, teadetel `role="status"` / `role="alert"`.
+- **Kell**: komponendid saavad `now` ja andmed testides propsina (`TodayView`, `HistoryView`, `StatsView`), päris lehel tulevad need `useNow`-st ja store'ist. Esimene renderdus näitab ainult pealkirja, et serveri ja brauseri HTML klapiks.
+
+## Testid
+
+- Vitest + Testing Library (jsdom). Testid kontrollivad seda, mida kasutaja näeb ja teeb: rollid, nimed, klikid (`userEvent`).
+- Server Actionid asendatakse testis libaga: `src/test/mockIntakeActions.ts` ja `src/test/fakeFavoriteActions.ts` käituvad nagu päris backend (sama leping, võivad ebaõnnestuda `failNext`-iga).
+- Kuupäevast sõltuv test fikseerib kella (`vi.useFakeTimers({ toFake: ["Date"] })`), et see ei kukuks keskööl.
+
+## Uue lehe lisamine
+
+1. Loo `src/app/(app)/<nimi>/page.tsx`, mis ekspordib `metadata` ja renderdab ühe komponendi.
+2. Tee komponent `src/components/<Nimi>View.tsx` koos `.module.css` ja `.test.tsx`-iga.
+3. Kui leht vajab uusi andmeid: lepi Ukuga kokku Server Actioni nimi ja tüübid (`src/lib/<teema>/types.ts`) enne, kui keegi alustab, ja kasuta seda store'i kaudu.
+4. Vajadusel lisa link `BottomNav`-i (`NAV_ITEMS`); menüüs on ruumi viiele.
