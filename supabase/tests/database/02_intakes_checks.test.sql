@@ -1,7 +1,7 @@
 -- Käivitamine: npx supabase test db   (vajab: Docker ja npx supabase start)
 -- Piirangud peavad olema samad mis src/lib/intake/validation.ts-is.
 begin;
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111', 'mari@example.com');
 
@@ -60,6 +60,14 @@ select lives_ok(
 select throws_ok(
   $$ insert into public.intakes (substance, amount_mg, label) values ('caffeine', 95, repeat('a', 61)) $$,
   '23514', null, 'üle 60 märgi nimetus lükatakse tagasi'
+);
+select throws_ok(
+  $$ insert into public.intakes (substance, amount_mg, label) values ('caffeine', 95, E'Kohv\nkoorega') $$,
+  '23514', null, 'reavahetusega nimetus lükatakse tagasi'
+);
+select throws_ok(
+  $$ insert into public.intakes (substance, amount_mg, label) values ('caffeine', 95, E'Kohv\tpiimaga') $$,
+  '23514', null, 'tabulaatoriga nimetus lükatakse tagasi'
 );
 
 -- ---------- Aeg ----------

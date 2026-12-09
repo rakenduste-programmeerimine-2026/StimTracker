@@ -1,0 +1,8 @@
+# Not needed to build the app, so `vercel deploy` does not upload them.
+# The leading slash matters: without it "supabase/" would also drop
+# src/lib/supabase/ and break the build.
+/supabase/
+/docs/
+/.github/
+.env*
+!.env.example
