@@ -42,7 +42,7 @@ describe("FavoritePicks", () => {
   it("explains how to add the first favorite", async () => {
     resetFakeFavorites();
     render(<FavoritePicks onPick={() => {}} />);
-    expect(await screen.findByText(/Vajuta tähte/)).toBeTruthy();
+    expect(await screen.findByText(/Vajuta toote juures tähte/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Muuda" })).toBeNull();
   });
 
