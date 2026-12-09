@@ -67,6 +67,10 @@ export default function AddIntakeView() {
       />
 
       <PresetButtons
+        isFavorite={(preset) => Boolean(findFavorite(preset))}
+        onToggleFavorite={(preset) =>
+          toggleFavorite({ substance: preset.substance, amountMg: preset.amountMg, label: preset.label })
+        }
         onPick={(preset) =>
           add({
             substance: preset.substance,

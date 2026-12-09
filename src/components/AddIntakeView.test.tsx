@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FakeIntakeActions } from "@/test/fakeIntakeActions";
@@ -99,10 +99,11 @@ describe("AddIntakeView", () => {
     const user = userEvent.setup();
     render(<AddIntakeView />);
     await user.click(screen.getByRole("button", { name: "Lisa Kohv, 95 mg" }));
-    await user.click(await screen.findByRole("button", { name: "Lisa lemmikuks: Kohv, 95 mg" }));
+    const toast = screen.getByRole("status");
+    await user.click(await within(toast).findByRole("button", { name: "Lisa lemmikuks: Kohv, 95 mg" }));
 
     await waitFor(() => expect(favoritesDb.rows).toMatchObject([{ substance: "caffeine", amountMg: 95, label: "Kohv" }]));
-    const star = screen.getByRole("button", { name: "Eemalda lemmikutest: Kohv, 95 mg" });
+    const star = within(toast).getByRole("button", { name: "Eemalda lemmikutest: Kohv, 95 mg" });
     expect(star.getAttribute("aria-pressed")).toBe("true");
     expect(await screen.findByRole("button", { name: "Lisa Kohv, 95 mg kofeiin" })).toBeTruthy();
   });
@@ -119,10 +120,24 @@ describe("AddIntakeView", () => {
     await waitFor(() => expect(favoritesDb.rows).toEqual([]));
   });
 
+  it("stars a product card straight away, without adding it", async () => {
+    const user = userEvent.setup();
+    render(<AddIntakeView />);
+    await screen.findByText(/Vajuta toote juures tähte/);
+
+    await user.click(screen.getByRole("button", { name: "Lisa lemmikuks: Energiajook, 80 mg" }));
+    await waitFor(() => expect(favoritesDb.rows).toMatchObject([{ substance: "caffeine", amountMg: 80, label: "Energiajook" }]));
+    expect(db.rows).toEqual([]);
+    expect(await screen.findByRole("button", { name: "Lisa Energiajook, 80 mg kofeiin" })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Eemalda lemmikutest: Energiajook, 80 mg" }));
+    await waitFor(() => expect(favoritesDb.rows).toEqual([]));
+  });
+
   it("shows why a favorite could not be saved", async () => {
     window.localStorage.setItem("stimtracker.recent", JSON.stringify([{ substance: "nicotine", amountMg: 11, label: "Garant Extreme" }]));
     render(<AddIntakeView />);
-    await screen.findByText(/Vajuta tähte/);
+    await screen.findByText(/Vajuta toote juures tähte/);
     favoritesDb.failNext("Lemmikute salvestamine pole veel valmis.");
     await userEvent.click(await screen.findByRole("button", { name: "Lisa lemmikuks: Garant Extreme, 11 mg" }));
     expect((await screen.findByRole("alert")).textContent).toContain("pole veel valmis");

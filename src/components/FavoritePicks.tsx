@@ -53,7 +53,7 @@ export default function FavoritePicks({ onPick }: Props) {
       )}
 
       {status === "ready" && favorites.length === 0 && (
-        <p className={styles.empty}>Vajuta tähte äsja lisatud kirje või viimati lisatud koguse juures, siis jääb see siia.</p>
+        <p className={styles.empty}>Vajuta toote juures tähte, siis jääb see siia.</p>
       )}
 
       {favorites.length > 0 && (
