@@ -35,7 +35,14 @@
   gap: 10px;
 }
 
+/* A product card, with an optional favorite star in its corner. */
+.card {
+  position: relative;
+}
+
 .button {
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -81,4 +88,20 @@
 .size {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* Room for the star, so a long name does not run under it. */
+.withStar {
+  padding-right: 44px;
+}
+
+.star {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* The star sits on the card, so it needs no frame of its own. */
+.star > button {
+  border-color: transparent;
 }
