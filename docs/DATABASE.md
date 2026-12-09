@@ -55,7 +55,7 @@ auth.users 1─* favorites       (0–12 lemmiktoodet)
 | substance | text | `caffeine` \| `nicotine` |
 | amount_mg | numeric | > 0; kofeiin ≤ 1000, nikotiin ≤ 100 (samad piirid mis vormis) |
 | taken_at | timestamptz | millal tarbiti; vaikimisi `now()`; ei tohi olla üle minuti tulevikus |
-| label | text | 1–60 märki, nt „Espresso“ |
+| label | text | 1–60 märki, ilma reavahetuste ja muude juhtmärkideta, nt „Espresso“ |
 | created_at | timestamptz | määrab andmebaas; kliendi väärtust eiratakse |
 
 Rakenduse tüüp `Intake` (`src/lib/intake/types.ts`) on sama kuju camelCase'is: `amount_mg` → `amountMg`, `taken_at` → `takenAt`. Teisendus mõlemas suunas on failis `src/lib/intake/rows.ts`, mille rea tüübid tulevad genereeritud failist.
