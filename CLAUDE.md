@@ -10,7 +10,7 @@ Rakendus aitab tudengitel jälgida kofeiini ja nikotiini tarbimist: kiire logimi
 - Iga töö algab GitHubi issue'st. Branch: `<type>/<issue-nr>-<lühike-kirjeldus>`, nt `feat/12-daily-limit`.
 - Commitid ja PR-i pealkirjad Angulari formaadis: `<type>(<scope>): <kokkuvõte>`
   - type: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `revert` (`chore` EI ole lubatud)
-  - scope: `db` `auth` `intake` `stats` `ui` `config`
+  - scope: `db` `auth` `intake` `stats` `settings` `favorites` `ui` `config`
   - kokkuvõte inglise keeles, väike algustäht, käskiv kõneviis, punktita: `feat(intake): add one-tap presets`
 - Üks commit = üks loogiline muudatus, mis töötab üksi (nt tabel, siis piirangud, siis RLS, siis testid). Ära kogu kogu PR-i ühte commiti.
 - PR-i kehasse `Closes #<issue-nr>`.
