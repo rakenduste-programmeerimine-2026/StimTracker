@@ -26,6 +26,7 @@ npm run dev                  # http://localhost:3000
 
 - [`docs/DATABASE.md`](docs/DATABASE.md) — tabelid, RLS ja valmis päringud
 - [`docs/BACKEND.md`](docs/BACKEND.md) — Server Actionid, sisselogimine, eksport ja turvareeglid
+- [`docs/FRONTEND.md`](docs/FRONTEND.md) — lehed, store'id, komponendid, disain ja UI reeglid
 
 ## Töövoog
 
