@@ -1,5 +1,5 @@
 .quick {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .heading {
@@ -8,15 +8,19 @@
   font-weight: 700;
 }
 
-/* One row that scrolls sideways, so the gauges stay near the top. */
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* One full-width row per favorite, so there is room for the size too. */
 .list {
-  display: flex;
+  display: grid;
   gap: 8px;
   margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
-  scrollbar-width: none;
 }
 
 .caffeine {
@@ -29,32 +33,61 @@
   --tone-dim: var(--nicotine-dim);
 }
 
-.chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--tone-dim);
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line);
   border-left: 3px solid var(--tone);
   clip-path: var(--cut-sm);
   background: var(--surface);
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
 }
 
-.chip:active {
+.row:active {
   background: var(--tone-dim);
 }
 
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .label {
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.detail {
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .amount {
   color: var(--tone);
-  font-weight: 750;
+  font-size: 1.3rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 2px;
+  font-size: 0.6em;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  clip-path: var(--cut-sm);
+  background: var(--tone-dim);
+  color: var(--tone);
 }
 
 .added {
@@ -62,4 +95,19 @@
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.manage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 2px;
+  border: 1px solid var(--accent);
+  clip-path: var(--cut-sm);
+  background: var(--accent-dim);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
 }

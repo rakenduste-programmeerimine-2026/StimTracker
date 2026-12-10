@@ -32,10 +32,19 @@ describe("QuickFavorites", () => {
     expect(screen.getByRole("status").textContent).toBe("Lisatud: Monster, 160 mg");
   });
 
-  it("stays hidden without favorites", async () => {
+  it("shows each favorite as a row with its size", async () => {
+    resetFakeFavorites([{ id: "b", substance: "nicotine", amountMg: 3, label: "Snus", createdAt: "2026-12-01T10:00:00.000Z" }, monster]);
+    render(<QuickFavorites />);
+    const snus = await screen.findByRole("button", { name: "Lisa Snus, 3 mg nikotiin" });
+    expect(snus.textContent).toContain("portsjon, 8 mg");
+    // Not a preset: the substance stands in for the size.
+    expect(screen.getByRole("button", { name: "Lisa Monster, 160 mg kofeiin" }).textContent).toContain("Kofeiin");
+  });
+
+  it("explains how to get favorites and links to the Add page", async () => {
     resetFakeFavorites();
-    const { container } = render(<QuickFavorites />);
-    await waitFor(() => expect(container.innerHTML).toBe(""));
-    expect(screen.queryByRole("heading", { name: "Lisa lemmik" })).toBeNull();
+    render(<QuickFavorites />);
+    expect(await screen.findByText(/Pane Lisa lehel tootele täht/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Lisa lemmikuid" }).getAttribute("href")).toBe("/add");
   });
 });
