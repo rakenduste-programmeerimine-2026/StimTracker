@@ -42,8 +42,8 @@ describe("SubstanceCard", () => {
 
   it("shows the same two figures under each cylinder", () => {
     render(<SubstanceCard summary={summary("nicotine", 9, 2.9)} />);
-    expect(screen.getByText("Kehas praegu").nextSibling?.textContent).toBe("2,9 mg");
-    expect(screen.getByText("Kordi täna").nextSibling?.textContent).toBe("2");
+    expect(screen.getByText("Kehas").nextSibling?.textContent).toBe("2,9 mg");
+    expect(screen.getByText("Kordi").nextSibling?.textContent).toBe("2");
   });
 
   it("turns the limit line red when it is passed", () => {

@@ -73,11 +73,11 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
         <div className={styles.stats}>
           <dl className={styles.figures}>
             <div>
-              <dt>Kehas praegu</dt>
+              <dt>Kehas</dt>
               <dd>{formatMg(remainingMg)}</dd>
             </div>
             <div>
-              <dt>Kordi täna</dt>
+              <dt>Kordi</dt>
               <dd>{count}</dd>
             </div>
           </dl>
