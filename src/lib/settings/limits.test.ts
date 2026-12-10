@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { limitStatus } from "@/lib/settings/limits";
+import { gaugeScale, limitStatus } from "@/lib/settings/limits";
 
 describe("limitStatus", () => {
   it("has no level without a limit", () => {
@@ -18,5 +18,21 @@ describe("limitStatus", () => {
 
   it("is over above the limit", () => {
     expect(limitStatus(420, 400)).toMatchObject({ level: "over", leftMg: 0, overMg: 20 });
+  });
+});
+
+describe("gaugeScale", () => {
+  it("is 500 mg caffeine and 50 mg nicotine by default", () => {
+    expect(gaugeScale("caffeine", null)).toBe(500);
+    expect(gaugeScale("nicotine", null)).toBe(50);
+  });
+
+  it("keeps the default for a lower limit", () => {
+    expect(gaugeScale("caffeine", 400)).toBe(500);
+  });
+
+  it("raises the top to the next step for a higher limit", () => {
+    expect(gaugeScale("caffeine", 640)).toBe(700);
+    expect(gaugeScale("nicotine", 60)).toBe(60);
   });
 });

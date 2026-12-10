@@ -28,10 +28,10 @@ afterEach(() => {
 describe("AddIntakeView", () => {
   it("saves a preset with one tap and confirms it", async () => {
     render(<AddIntakeView />);
-    await userEvent.click(screen.getByRole("button", { name: "Lisa Snus, 3 mg" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lisa Marlboro, 1 mg" }));
 
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Lisatud: Snus, 3 mg"));
-    expect(db.rows).toMatchObject([{ substance: "nicotine", amountMg: 3, label: "Snus" }]);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Lisatud: Marlboro, 1 mg"));
+    expect(db.rows).toMatchObject([{ substance: "nicotine", amountMg: 1, label: "Marlboro" }]);
   });
 
   it("undoes the last added intake on the server", async () => {
@@ -55,7 +55,7 @@ describe("AddIntakeView", () => {
   it("shows no confirmation when saving fails", async () => {
     db.failNext("throw");
     render(<AddIntakeView />);
-    await userEvent.click(screen.getByRole("button", { name: "Lisa Snus, 3 mg" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lisa Marlboro, 1 mg" }));
 
     await waitFor(() => expect(db.rows).toEqual([]));
     expect(screen.getByRole("status").textContent).toBe("");
@@ -87,11 +87,11 @@ describe("AddIntakeView", () => {
   });
 
   it("logs a favorite as an intake at the current time", async () => {
-    resetFakeFavorites([{ id: "a", substance: "caffeine", amountMg: 160, label: "Monster", createdAt: "2026-12-01T10:00:00.000Z" }]);
+    resetFakeFavorites([{ id: "a", substance: "caffeine", amountMg: 160, label: "Battery", createdAt: "2026-12-01T10:00:00.000Z" }]);
     render(<AddIntakeView />);
-    await userEvent.click(await screen.findByRole("button", { name: "Lisa Monster, 160 mg kofeiin" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Lisa Battery, 160 mg kofeiin" }));
 
-    await waitFor(() => expect(db.rows).toMatchObject([{ substance: "caffeine", amountMg: 160, label: "Monster" }]));
+    await waitFor(() => expect(db.rows).toMatchObject([{ substance: "caffeine", amountMg: 160, label: "Battery" }]));
     expect(Math.abs(Date.parse(db.rows[0].takenAt) - Date.now())).toBeLessThan(60_000);
   });
 
@@ -125,12 +125,12 @@ describe("AddIntakeView", () => {
     render(<AddIntakeView />);
     await screen.findByText(/Vajuta toote juures tähte/);
 
-    await user.click(screen.getByRole("button", { name: "Lisa lemmikuks: Energiajook, 80 mg" }));
-    await waitFor(() => expect(favoritesDb.rows).toMatchObject([{ substance: "caffeine", amountMg: 80, label: "Energiajook" }]));
+    await user.click(screen.getByRole("button", { name: "Lisa lemmikuks: Red Bull, 80 mg" }));
+    await waitFor(() => expect(favoritesDb.rows).toMatchObject([{ substance: "caffeine", amountMg: 80, label: "Red Bull" }]));
     expect(db.rows).toEqual([]);
-    expect(await screen.findByRole("button", { name: "Lisa Energiajook, 80 mg kofeiin" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Lisa Red Bull, 80 mg kofeiin" })).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Eemalda lemmikutest: Energiajook, 80 mg" }));
+    await user.click(screen.getByRole("button", { name: "Eemalda lemmikutest: Red Bull, 80 mg" }));
     await waitFor(() => expect(favoritesDb.rows).toEqual([]));
   });
 

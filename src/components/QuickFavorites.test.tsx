@@ -13,7 +13,7 @@ import { resetFavoritesStore } from "@/lib/favorites/store";
 import { resetIntakeStore } from "@/lib/intake/store";
 
 let db: FakeIntakeActions;
-const monster = { id: "a", substance: "caffeine" as const, amountMg: 160, label: "Monster", createdAt: "2026-12-01T10:00:00.000Z" };
+const monster = { id: "a", substance: "caffeine" as const, amountMg: 160, label: "Battery", createdAt: "2026-12-01T10:00:00.000Z" };
 
 beforeEach(() => {
   db = resetFakeIntakeActions();
@@ -26,19 +26,19 @@ describe("QuickFavorites", () => {
   it("logs a favorite from the Today page and confirms it", async () => {
     resetFakeFavorites([monster]);
     render(<QuickFavorites />);
-    await userEvent.click(await screen.findByRole("button", { name: "Lisa Monster, 160 mg kofeiin" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Lisa Battery, 160 mg kofeiin" }));
 
-    await waitFor(() => expect(db.rows).toMatchObject([{ substance: "caffeine", amountMg: 160, label: "Monster" }]));
-    expect(screen.getByRole("status").textContent).toBe("Lisatud: Monster, 160 mg");
+    await waitFor(() => expect(db.rows).toMatchObject([{ substance: "caffeine", amountMg: 160, label: "Battery" }]));
+    expect(screen.getByRole("status").textContent).toBe("Lisatud: Battery, 160 mg");
   });
 
   it("shows each favorite as a row with its size", async () => {
-    resetFakeFavorites([{ id: "b", substance: "nicotine", amountMg: 3, label: "Snus", createdAt: "2026-12-01T10:00:00.000Z" }, monster]);
+    resetFakeFavorites([{ id: "b", substance: "nicotine", amountMg: 0.9, label: "VELO", createdAt: "2026-12-01T10:00:00.000Z" }, monster]);
     render(<QuickFavorites />);
-    const snus = await screen.findByRole("button", { name: "Lisa Snus, 3 mg nikotiin" });
-    expect(snus.textContent).toContain("portsjon, 8 mg");
+    const snus = await screen.findByRole("button", { name: "Lisa VELO, 0,9 mg nikotiin" });
+    expect(snus.textContent).toContain("1 padi · 6 mg/padi");
     // Not a preset: the substance stands in for the size.
-    expect(screen.getByRole("button", { name: "Lisa Monster, 160 mg kofeiin" }).textContent).toContain("Kofeiin");
+    expect(screen.getByRole("button", { name: "Lisa Battery, 160 mg kofeiin" }).textContent).toContain("Kofeiin");
   });
 
   it("explains how to get favorites and links to the Add page", async () => {

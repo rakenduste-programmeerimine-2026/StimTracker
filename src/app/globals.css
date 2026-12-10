@@ -27,6 +27,7 @@
   --primary: #00e5ff;
   --ok: #39ff88;
   --ok-dim: rgba(57, 255, 136, 0.1);
+  --warn: #ffb020;
   --danger: #ff4f7b;
   --on-accent: #07060d;
   --focus: #00e5ff;
@@ -62,6 +63,7 @@
   --primary: #006f86;
   --ok: #0f7a3d;
   --ok-dim: rgba(15, 122, 61, 0.1);
+  --warn: #a15c00;
   --danger: #c41f4c;
   --on-accent: #ffffff;
   --focus: #b3138f;

@@ -9,8 +9,7 @@
   --tone-dim: var(--nicotine-dim);
 }
 
-/* A measuring cylinder: the level shows how much of today's amount is still
-   in the body, the marks on the right are quarters. */
+/* A measuring cylinder: the level is today's total, the top the limit. */
 .gauge {
   position: relative;
   height: 300px;
@@ -21,152 +20,260 @@
   isolation: isolate;
 }
 
-.gauge::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 12px;
-  background: repeating-linear-gradient(
-    to top,
-    transparent 0 calc(25% - 1px),
-    var(--tick) calc(25% - 1px) 25%
-  );
-  pointer-events: none;
-}
-
-/* The level itself, flat, with a sharp line for the surface. */
+/* The level itself, with scan lines and a glowing surface. */
 .fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: -1;
-  /* Scan lines across the level, and a glowing surface. */
   background: repeating-linear-gradient(to top, var(--tone) 0 6px, color-mix(in srgb, var(--tone) 70%, var(--bg)) 6px 8px);
   border-top: 2px solid color-mix(in srgb, var(--tone) 55%, white);
   box-shadow: 0 0 18px var(--tone);
   transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The reading: a small HUD panel, see-through and edged in the substance
+   colour, so the level shows behind it. */
 .reading {
-  display: flex;
-  flex-direction: column;
-  padding: 18px 16px 0;
-}
-
-.value {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 13vw, 3.6rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.unit {
-  margin-left: 4px;
-  font-size: 0.4em;
-  font-weight: 600;
-  letter-spacing: 0;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 8px 0 0 8px;
+  padding: 6px 12px 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-left: 3px solid var(--tone);
+  clip-path: var(--cut-sm);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(3px);
 }
 
 .caption {
-  margin-top: 4px;
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tone);
+}
+
+.caption::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--tone);
+  box-shadow: 0 0 6px var(--tone);
+}
+
+.value {
+  margin-top: 2px;
+  font-size: clamp(2.2rem, 11vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.scale {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
-.readingOnFill .value,
-.captionOnFill .caption {
-  color: var(--on-accent);
+/* The cylinder with its scale outside it: on the left for caffeine,
+   on the right for nicotine, so the numbers sit on the outer edges. */
+.scaleWrap {
+  position: relative;
+  padding-left: 30px;
 }
 
+.nicotine .scaleWrap {
+  padding-left: 0;
+  padding-right: 30px;
+}
+
+.ticks {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nicotine .ticks {
+  left: auto;
+  right: 0;
+}
+
+.ticks li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  transform: translateY(50%);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ticks li::after {
+  content: "";
+  width: 6px;
+  height: 1px;
+  background: var(--muted);
+}
+
+.nicotine .ticks li {
+  flex-direction: row-reverse;
+}
+
+/* The daily limit: a dashed line across the cylinder, red once passed. */
+.limitLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--text);
+  z-index: 1;
+}
+
+.limitOver {
+  border-top-color: var(--danger);
+  box-shadow: 0 0 10px var(--danger);
+}
+
+/* The substance's name: a HUD tag centred at the bottom of the cylinder,
+   in the same style as the reading above. */
 .name {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  left: 50%;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
-  padding: 2px 8px;
-  font-size: 1rem;
+  padding: 4px 12px 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  clip-path: var(--cut-sm);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(3px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tone);
-  background: var(--bg);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--tone) 60%, transparent);
 }
 
-/* The name sits on its own dark label, so it keeps the substance colour
-   even when the level is above it. */
-.nameOnFill .name {
-  color: var(--tone);
+.name::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--tone);
+  box-shadow: 0 0 6px var(--tone);
 }
 
-.facts {
+/* The figures under the cylinder: same side room as the scale above, so
+   the panel lines up with the cylinder itself. */
+.statsWrap {
+  margin-top: 8px;
+  padding-left: 30px;
+}
+
+.nicotine .statsWrap {
+  padding-left: 0;
+  padding-right: 30px;
+}
+
+.stats {
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
+  border-top: 2px solid var(--tone);
+  clip-path: var(--cut-sm);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.figures {
   display: grid;
-  gap: 8px;
-  margin: 14px 4px 0;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
 }
 
-.facts div {
+.figures div {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.9rem;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 4px 6px;
+  text-align: center;
 }
 
-.facts dt {
+.figures div + div {
+  border-left: 1px solid var(--line);
+}
+
+.figures dt {
+  white-space: nowrap;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.facts dd {
+.figures dd {
   margin: 0;
-  font-weight: 650;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  color: var(--tone);
 }
 
-/* Daily limit: a thin bar under the gauge, warning colours near and over. */
-.limit {
-  margin: 14px 4px 0;
+.zone-sleep {
+  color: var(--ok) !important;
 }
 
-.limitBar {
-  height: 6px;
-  border-radius: 1px;
-  background: var(--surface-2);
-  overflow: hidden;
+.zone-awake {
+  color: var(--warn) !important;
 }
 
-.limitBar span {
-  display: block;
-  height: 100%;
-  background: var(--tone);
+.zone-high {
+  color: var(--danger) !important;
 }
 
 .limitText {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  margin: 6px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.limitText strong {
+  margin: 0;
+  padding: 5px 4px 6px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.75rem;
   font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
-.near .limitText strong {
-  color: var(--caffeine);
+.near {
+  color: var(--warn);
 }
 
-.over .limitBar span {
-  background: var(--danger);
-}
-
-.over .limitText strong {
+.over {
   color: var(--danger);
 }

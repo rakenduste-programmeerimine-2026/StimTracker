@@ -5,15 +5,40 @@
   letter-spacing: 0.02em;
 }
 
+/* The date as a clear label: capitals like the headings, with a magenta
+   marker. */
 .date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 20px;
-  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.date::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 
 .gauges {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.gaugeKey {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .empty {
