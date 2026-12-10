@@ -40,9 +40,10 @@ describe("SubstanceCard", () => {
     expect(screen.queryByText(/limiidini/)).toBeNull();
   });
 
-  it("shows nicotine in the body as text under the cylinder", () => {
+  it("shows the same two figures under each cylinder", () => {
     render(<SubstanceCard summary={summary("nicotine", 9, 2.9)} />);
-    expect(screen.getByText("kehas praegu").textContent).toBe("kehas praegu 2,9 mg");
+    expect(screen.getByText("Kehas praegu").nextSibling?.textContent).toBe("2,9 mg");
+    expect(screen.getByText("Kordi täna").nextSibling?.textContent).toBe("2");
   });
 
   it("turns the limit line red when it is passed", () => {

@@ -67,20 +67,28 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
           </h2>
         </div>
       </div>
-      <div className={styles.below}>
-        {limit.limitMg !== null && (
-          <p className={`${styles.limitText} ${styles[limit.level] ?? ""}`}>
-            {over
-              ? `${formatMg(limit.overMg)} üle limiidi`
-              : `${formatMg(limit.leftMg)} limiidini`}
-          </p>
-        )}
-        {substance === "nicotine" && (count > 0 || carriedMg > 0) && (
-          <p>
-            kehas praegu <strong className={styles.body}>{formatMg(remainingMg)}</strong>
-          </p>
-        )}
-        {count > 0 && <p>{count === 1 ? "1 kord" : `${count} korda`}</p>}
+      {/* Under the cylinder, centred on it: the same two figures for both
+          substances, and how far the day is from the limit. */}
+      <div className={styles.statsWrap}>
+        <div className={styles.stats}>
+          <dl className={styles.figures}>
+            <div>
+              <dt>Kehas praegu</dt>
+              <dd>{formatMg(remainingMg)}</dd>
+            </div>
+            <div>
+              <dt>Kordi täna</dt>
+              <dd>{count}</dd>
+            </div>
+          </dl>
+          {limit.limitMg !== null && (
+            <p className={`${styles.limitText} ${styles[limit.level] ?? ""}`}>
+              {over
+                ? `${formatMg(limit.overMg)} üle limiidi`
+                : `${formatMg(limit.leftMg)} limiidini`}
+            </p>
+          )}
+        </div>
       </div>
     </article>
   );
