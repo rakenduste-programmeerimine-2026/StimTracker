@@ -246,6 +246,18 @@
   color: var(--tone);
 }
 
+.zone-sleep {
+  color: var(--ok) !important;
+}
+
+.zone-awake {
+  color: var(--warn) !important;
+}
+
+.zone-high {
+  color: var(--danger) !important;
+}
+
 .limitText {
   margin: 0;
   padding: 5px 4px 6px;

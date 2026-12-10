@@ -1,3 +1,4 @@
+import { caffeineZone } from "@/lib/intake/bodyZone";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import type { SubstanceSummary } from "@/lib/intake/today";
 import { gaugeScale, limitStatus, SCALE_STEPS } from "@/lib/settings/limits";
@@ -74,7 +75,10 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
           <dl className={styles.figures}>
             <div>
               <dt>Kehas</dt>
-              <dd>{formatMg(remainingMg)}</dd>
+              {/* Caffeine: in the colour of its zone on the bar beside it. */}
+              <dd className={substance === "caffeine" ? styles[`zone-${caffeineZone(remainingMg)}`] : undefined}>
+                {formatMg(remainingMg)}
+              </dd>
             </div>
             <div>
               <dt>Kordi</dt>

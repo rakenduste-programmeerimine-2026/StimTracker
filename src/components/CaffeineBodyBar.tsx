@@ -1,4 +1,4 @@
-import { formatAmount, formatMg } from "@/lib/intake/labels";
+import { formatMg } from "@/lib/intake/labels";
 import { BODY_BAR_TOP_MG, caffeineZone, SINGLE_DOSE_CAFFEINE_MG, ZONE_TEXT, type BodyZone } from "@/lib/intake/bodyZone";
 import { SLEEP_CAFFEINE_MG } from "@/lib/intake/sleep";
 import styles from "./CaffeineBodyBar.module.css";
@@ -30,8 +30,8 @@ export function cellHue(mg: number): number {
 
 // The thin column between the Today cylinders: caffeine in the body right
 // now, as three outlined blocks of 10 mg cells with the thresholds between
-// them. Cells light up to the current level; the number under the column
-// takes the colour of the block it is in.
+// them. Cells light up to the current level. The exact amount is on the
+// caffeine cylinder's panel, in the colour of the block it is in.
 export default function CaffeineBodyBar({ remainingMg }: Props) {
   const zone = caffeineZone(remainingMg);
 
@@ -72,9 +72,6 @@ export default function CaffeineBodyBar({ remainingMg }: Props) {
           );
         })}
       </div>
-      <span className={styles.value} aria-hidden="true">
-        {formatAmount(remainingMg)}
-      </span>
     </div>
   );
 }

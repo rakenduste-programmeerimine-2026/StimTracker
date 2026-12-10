@@ -51,4 +51,9 @@ describe("SubstanceCard", () => {
     expect(screen.getByText("60 mg üle limiidi")).toBeTruthy();
     expect(container.querySelector("[class*=limitLine]")!.className).toMatch(/limitOver/);
   });
+
+  it("colours caffeine in the body by its zone on the bar", () => {
+    render(<SubstanceCard summary={summary("caffeine", 300, 120)} />);
+    expect(screen.getByText("Kehas").nextElementSibling?.className).toMatch(/zone-awake/);
+  });
 });
