@@ -4,14 +4,16 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 20px;
-  border-radius: var(--r-md);
+  clip-path: var(--cut-md);
   background: var(--surface-2);
 }
 
 .mode {
   min-height: 44px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   border: 0;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: none;
   font-weight: 650;
   color: var(--muted);
@@ -19,7 +21,7 @@
 }
 
 .mode[aria-pressed="true"] {
-  background: var(--text);
+  background: var(--accent);
   color: var(--bg);
 }
 
@@ -31,18 +33,21 @@
 .label {
   display: block;
   margin-bottom: 6px;
-  font-size: 0.9rem;
-  font-weight: 650;
-  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nicotine);
 }
 
 .input {
   width: 100%;
   min-height: 52px;
   padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--nicotine);
+  clip-path: var(--cut-sm);
+  background: var(--surface);
 }
 
 .input:focus-visible {
@@ -63,7 +68,7 @@
 .alert {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
 }
@@ -71,15 +76,18 @@
 .notice {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--ok-dim);
 }
 
 .submit {
   min-height: 54px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--text);
+  clip-path: var(--cut-md);
+  background: var(--primary);
   color: var(--bg);
   font-weight: 750;
   font-size: 1.05rem;

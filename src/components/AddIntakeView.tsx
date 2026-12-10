@@ -89,7 +89,12 @@ export default function AddIntakeView() {
           aria-controls="manual-intake"
           onClick={() => setShowForm((open) => !open)}
         >
-          Muu kogus või aeg
+          <span className={styles.moreLabel}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Muu kogus või aeg
+          </span>
           <svg className={styles.chevron} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
           </svg>

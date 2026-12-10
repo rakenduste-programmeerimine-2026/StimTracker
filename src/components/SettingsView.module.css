@@ -2,7 +2,7 @@
   margin: 12px 0 6px;
   font-size: 2.75rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
 }
 
 .lead {
@@ -15,7 +15,7 @@
   display: grid;
   gap: 16px;
   padding: 18px;
-  border-radius: var(--r-md);
+  clip-path: var(--cut-md);
   background: var(--surface);
 }
 
@@ -54,7 +54,7 @@
   min-height: 52px;
   padding: 12px 14px;
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--surface-2);
   font-size: 1.1rem;
 }
@@ -88,7 +88,7 @@
 .alert {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--danger);
 }
@@ -96,15 +96,15 @@
 .saved {
   margin: 0;
   padding: 12px 14px;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--ok-dim);
 }
 
 .submit {
   min-height: 52px;
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--text);
+  clip-path: var(--cut-md);
+  background: var(--primary);
   color: var(--bg);
   font-weight: 750;
   cursor: pointer;
@@ -126,7 +126,7 @@
   margin: 0 0 6px;
   font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.02em;
 }
 
 /* A label without the substance colour dot. */
@@ -156,7 +156,7 @@
   min-height: 48px;
   padding: 0 18px;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: transparent;
   font-weight: 700;
   cursor: pointer;
@@ -189,7 +189,7 @@
   width: 100%;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
 }
 
 .dangerText {
@@ -200,7 +200,7 @@
   min-height: 48px;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--danger);
   color: #fff;
   font-weight: 750;

@@ -31,7 +31,7 @@
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--tone-dim);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--surface);
   cursor: pointer;
   transition:

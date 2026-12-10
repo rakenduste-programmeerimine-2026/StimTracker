@@ -15,8 +15,8 @@
   position: relative;
   height: 300px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
-  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, var(--line));
+  clip-path: var(--cut-md);
   background: var(--tone-dim);
   isolation: isolate;
 }
@@ -43,8 +43,10 @@
   right: 0;
   bottom: 0;
   z-index: -1;
-  background: var(--tone);
+  /* Scan lines across the level, and a glowing surface. */
+  background: repeating-linear-gradient(to top, var(--tone) 0 6px, color-mix(in srgb, var(--tone) 70%, var(--bg)) 6px 8px);
   border-top: 2px solid color-mix(in srgb, var(--tone) 55%, white);
+  box-shadow: 0 0 18px var(--tone);
   transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -58,7 +60,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 13vw, 3.6rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -86,13 +88,19 @@
   left: 16px;
   bottom: 14px;
   margin: 0;
-  font-size: 1.05rem;
+  padding: 2px 8px;
+  font-size: 1rem;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--tone);
+  background: var(--bg);
 }
 
+/* The name sits on its own dark label, so it keeps the substance colour
+   even when the level is above it. */
 .nameOnFill .name {
-  color: var(--on-accent);
+  color: var(--tone);
 }
 
 .facts {

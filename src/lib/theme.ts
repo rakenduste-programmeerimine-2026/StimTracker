@@ -6,7 +6,7 @@
 export type Theme = "dark" | "light";
 
 export const THEME_STORAGE_KEY = "stimtracker.theme";
-export const THEME_COLOR: Record<Theme, string> = { dark: "#14121f", light: "#f4f2fa" };
+export const THEME_COLOR: Record<Theme, string> = { dark: "#07060d", light: "#f4f2fa" };
 
 // Runs inline in <head>, so it must stay plain ES5-safe JavaScript.
 export const THEME_INIT_SCRIPT = `try{if(localStorage.getItem("${THEME_STORAGE_KEY}")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}`;

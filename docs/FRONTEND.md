@@ -67,21 +67,24 @@ Iga komponendi kõrval on `.module.css` ja `.test.tsx`.
 
 ## Disain
 
-Tume teema on vaikimisi, hele on valikuline (`<html data-theme="light">`). Värvid ja mõõdud on muutujad failis `src/app/globals.css`; komponendid kasutavad ainult neid, mitte otse hex-väärtusi.
+Stiil on küberpunk: peaaegu must taust, peen ruudustik ja skaneerimisjooned, neoonvärvid ja lõigatud nurgad. Tume teema on vaikimisi, hele on valikuline (`<html data-theme="light">`). Värvid ja mõõdud on muutujad failis `src/app/globals.css`; komponendid kasutavad ainult neid, mitte otse hex-väärtusi.
 
 | Muutuja | Tähendus |
 | --- | --- |
 | `--bg`, `--surface`, `--surface-2`, `--line` | taust, kaardid, eraldajad |
 | `--text`, `--muted` | põhitekst ja teisene tekst |
-| `--caffeine`, `--nicotine` (+ `-dim`) | ainete värvid logost: oranž ja tsüaan |
+| `--caffeine`, `--nicotine` (+ `-dim`) | ainete värvid: kollane ja tsüaan |
+| `--accent` (+ `-dim`) | magenta: põhitegevus (Lisa-nupp, aktiivne valik) |
+| `--primary` | vormide põhinupud („Logi sisse", „Salvesta") |
 | `--ok`, `--danger` | salvestatud / hoiatus ja kustutamine |
-| `--r-sm` (4 px), `--r-md` (6 px) | nurgad: nupud ja väljad / kaardid |
-| `--font-body`, `--font-display` | Barlow ja Barlow Condensed (pealkirjad ja suured numbrid) |
+| `--cut-sm` (7 px), `--cut-md` (12 px) | lõigatud nurgad `clip-path`-ina: nupud ja väljad / kaardid; `--r-sm` ja `--r-md` on 0 |
+| `--font-body`, `--font-display` | üks kiri kogu rakenduses: Chakra Petch (`@fontsource/chakra-petch`) |
 
 Põhimõtted:
 
-- Väikesed nurgad, ilma gradientide ja varjudeta.
-- Aine värv kannab tähendust: kofeiin alati oranž, nikotiin tsüaan, ka graafikutes.
+- Üks kirjatüüp kõikjal; pealkirjad suurtähtedega ja hõredamalt.
+- Ümarate nurkade asemel lõigatud nurgad. Kuna `clip-path` lõikaks välise fookusraami ära, joonistatakse nuppude ja väljade fookus sissepoole (`globals.css`).
+- Aine värv kannab tähendust: kofeiin alati kollane, nikotiin tsüaan, ka graafikutes. Magenta on ainult põhitegevus.
 - Nupud ja lingid vähemalt 44 × 44 px.
 - Ikoonid on SVG-d (mitte emoji); ainult kaunistavad ikoonid saavad `aria-hidden`.
 

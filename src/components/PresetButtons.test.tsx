@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PresetButtons from "@/components/PresetButtons";
@@ -12,6 +12,24 @@ describe("PresetButtons", () => {
     expect(screen.getAllByRole("button")).toHaveLength(PRESETS.length);
     expect(screen.getByRole("heading", { name: "Kofeiin" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Nikotiin" })).toBeTruthy();
+  });
+
+  it("splits nicotine into pouches, cigarettes and vapes", () => {
+    render(<PresetButtons onPick={() => {}} />);
+    for (const name of ["Tups (snus)", "Sigaret", "Veip"]) {
+      expect(screen.getByRole("heading", { name, level: 4 })).toBeTruthy();
+    }
+    const vapes = screen.getByRole("region", { name: "Veip" });
+    expect(within(vapes).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Lisa Vape lühike, 0,3 mg",
+      "Lisa Vape, 1 mg",
+      "Lisa Vape pikk, 3 mg",
+    ]);
+  });
+
+  it("shows decimal amounts with a comma", () => {
+    render(<PresetButtons onPick={() => {}} />);
+    expect(screen.getByRole("button", { name: "Lisa Snus tugev, 4,5 mg" }).textContent).toContain("4,5mg");
   });
 
   it("passes the picked preset to onPick", async () => {
