@@ -44,30 +44,23 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
           aria-valuemin={0}
           aria-valuemax={scaleMg}
           aria-valuenow={Math.round(takenMg)}
-          aria-valuetext={
-            limit.limitMg !== null
-              ? `${formatAmount(takenMg)} / ${formatMg(limit.limitMg)}`
-              : formatMg(takenMg)
-          }
+          aria-valuetext={`${formatAmount(takenMg)} / ${formatMg(limit.limitMg ?? scaleMg)}`}
         >
           {takenMg > 0 && <div className={styles.fill} style={{ height: at(takenMg) }} />}
           {limit.limitMg !== null && (
             <div className={over ? `${styles.limitLine} ${styles.limitOver}` : styles.limitLine} style={{ bottom: at(limit.limitMg) }} />
           )}
+          {/* A HUD readout: label, today's total, and the limit or scale top. */}
           <div className={styles.reading}>
-            <span className={styles.value}>
-              {formatAmount(takenMg)}
-              <span className={styles.scale}>
-                {limit.limitMg !== null ? `/ ${formatMg(limit.limitMg)}` : "mg"}
-              </span>
-            </span>
             <span className={styles.caption}>
               {count > 0
                 ? "täna kokku"
                 : carriedMg > 0
                   ? "eilsest alles"
-                  : "Täna pole veel lisatud."}
+                  : "täna pole lisatud"}
             </span>
+            <span className={styles.value}>{formatAmount(takenMg)}</span>
+            <span className={styles.scale}>/ {formatMg(limit.limitMg ?? scaleMg)}</span>
           </div>
           <h2 id={`card-${substance}`} className={styles.name}>
             {name}

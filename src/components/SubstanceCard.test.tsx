@@ -33,7 +33,9 @@ describe("SubstanceCard", () => {
 
   it("has no limit line or limit text without a limit", () => {
     const { container } = render(<SubstanceCard summary={summary("nicotine", 9, 2.9)} />);
-    expect(screen.getByRole("meter", { name: "Nikotiin: täna kokku" }).getAttribute("aria-valuetext")).toBe("9 mg");
+    const gauge = screen.getByRole("meter", { name: "Nikotiin: täna kokku" });
+    expect(gauge.getAttribute("aria-valuetext")).toBe("9 / 50 mg");
+    expect(gauge.textContent).toContain("/ 50 mg");
     expect(container.querySelector("[class*=limitLine]")).toBeNull();
     expect(screen.queryByText(/limiidini/)).toBeNull();
   });
