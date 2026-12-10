@@ -1,9 +1,9 @@
 "use client";
 
 import FavoriteStar from "@/components/FavoriteStar";
-import { PRESETS, type Preset } from "@/lib/intake/presets";
+import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
+import { NICOTINE_GROUPS, PRESETS, type Preset } from "@/lib/intake/presets";
 import { SUBSTANCES } from "@/lib/intake/substances";
-import { SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import styles from "./PresetButtons.module.css";
 
 type Props = {
@@ -14,47 +14,65 @@ type Props = {
 };
 
 export default function PresetButtons({ onPick, isFavorite, onToggleFavorite }: Props) {
+  function grid(presets: readonly Preset[]) {
+    return (
+      <div className={styles.grid}>
+        {presets.map((preset) => (
+          <div key={preset.id} className={styles.card}>
+            <button
+              type="button"
+              className={onToggleFavorite ? `${styles.button} ${styles.withStar}` : styles.button}
+              onClick={() => onPick(preset)}
+              aria-label={`Lisa ${preset.label}, ${formatMg(preset.amountMg)}`}
+            >
+              <span className={styles.label}>{preset.label}</span>
+              <span className={styles.size}>{preset.size}</span>
+              <span className={styles.amount}>
+                {formatAmount(preset.amountMg)}
+                <span className={styles.unit}>mg</span>
+              </span>
+            </button>
+            {onToggleFavorite && (
+              <span className={styles.star}>
+                <FavoriteStar
+                  name={`${preset.label}, ${formatMg(preset.amountMg)}`}
+                  on={isFavorite?.(preset) ?? false}
+                  onToggle={() => onToggleFavorite(preset)}
+                />
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div>
-      {SUBSTANCES.map((substance) => (
-        <section
-          key={substance}
-          className={`${styles.group} ${styles[substance]}`}
-          aria-labelledby={`presets-${substance}`}
-        >
-          <h3 id={`presets-${substance}`} className={styles.heading}>
-            {SUBSTANCE_LABEL[substance]}
-          </h3>
-          <div className={styles.grid}>
-            {PRESETS.filter((preset) => preset.substance === substance).map((preset) => (
-              <div key={preset.id} className={styles.card}>
-                <button
-                  type="button"
-                  className={onToggleFavorite ? `${styles.button} ${styles.withStar}` : styles.button}
-                  onClick={() => onPick(preset)}
-                  aria-label={`Lisa ${preset.label}, ${preset.amountMg} mg`}
-                >
-                  <span className={styles.label}>{preset.label}</span>
-                  <span className={styles.size}>{preset.size}</span>
-                  <span className={styles.amount}>
-                    {preset.amountMg}
-                    <span className={styles.unit}>mg</span>
-                  </span>
-                </button>
-                {onToggleFavorite && (
-                  <span className={styles.star}>
-                    <FavoriteStar
-                      name={`${preset.label}, ${preset.amountMg} mg`}
-                      on={isFavorite?.(preset) ?? false}
-                      onToggle={() => onToggleFavorite(preset)}
-                    />
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+      {SUBSTANCES.map((substance) => {
+        const presets = PRESETS.filter((preset) => preset.substance === substance);
+        return (
+          <section
+            key={substance}
+            className={`${styles.group} ${styles[substance]}`}
+            aria-labelledby={`presets-${substance}`}
+          >
+            <h3 id={`presets-${substance}`} className={styles.heading}>
+              {SUBSTANCE_LABEL[substance]}
+            </h3>
+            {substance === "nicotine"
+              ? NICOTINE_GROUPS.map((group) => (
+                  <section key={group.id} className={styles.subgroup} aria-labelledby={`presets-${group.id}`}>
+                    <h4 id={`presets-${group.id}`} className={styles.subheading}>
+                      {group.label}
+                    </h4>
+                    {grid(presets.filter((preset) => preset.group === group.id))}
+                  </section>
+                ))
+              : grid(presets)}
+          </section>
+        );
+      })}
     </div>
   );
 }

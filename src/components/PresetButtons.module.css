@@ -15,8 +15,26 @@
   content: "";
   width: 10px;
   height: 10px;
-  border-radius: 50%;
   background: var(--tone);
+  box-shadow: 0 0 8px var(--tone);
+}
+
+/* Nicotine: pouches, cigarettes and vapes each in their own framed block. */
+.subgroup {
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--tone);
+}
+
+.subgroup + .subgroup {
+  margin-top: 18px;
+}
+
+.subheading {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--tone);
 }
 
 .caffeine {
