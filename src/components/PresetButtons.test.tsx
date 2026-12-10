@@ -14,22 +14,30 @@ describe("PresetButtons", () => {
     expect(screen.getByRole("heading", { name: "Nikotiin" })).toBeTruthy();
   });
 
-  it("splits nicotine into pouches, cigarettes and vapes", () => {
+  it("groups products by kind under each substance", () => {
     render(<PresetButtons onPick={() => {}} />);
-    for (const name of ["Tups (snus)", "Sigaret", "Veip"]) {
+    for (const name of ["Kohv ja tee", "Energiajoogid", "Karastusjoogid", "Nikotiinipadjad", "Sigaretid", "Veip"]) {
       expect(screen.getByRole("heading", { name, level: 4 })).toBeTruthy();
     }
-    const vapes = screen.getByRole("region", { name: "Veip" });
-    expect(within(vapes).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
-      "Lisa Vape lühike, 0,3 mg",
-      "Lisa Vape, 1 mg",
-      "Lisa Vape pikk, 3 mg",
+    const energy = screen.getByRole("region", { name: "Energiajoogid" });
+    expect(within(energy).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Lisa Monster, 160 mg",
+      "Lisa Red Bull, 80 mg",
+      "Lisa Red Bull, 114 mg",
+      "Lisa Red Bull, 151 mg",
+      "Lisa Red Bull, 198 mg",
     ]);
   });
 
-  it("shows decimal amounts with a comma", () => {
+  it("shows the size and printed strength, and decimal amounts with a comma", () => {
     render(<PresetButtons onPick={() => {}} />);
-    expect(screen.getByRole("button", { name: "Lisa Snus tugev, 4,5 mg" }).textContent).toContain("4,5mg");
+    const garant = screen.getByRole("button", { name: "Lisa Garant Extreme, 3,8 mg" });
+    expect(within(garant).getByText("1 padi")).toBeTruthy();
+    expect(within(garant).getByText("50 mg/g")).toBeTruthy();
+    expect(garant.textContent).toContain("3,8mg");
+    const monster = screen.getByRole("button", { name: "Lisa Monster, 160 mg" });
+    expect(within(monster).getByText("500 ml")).toBeTruthy();
+    expect(within(monster).getByText("32 mg/100 ml")).toBeTruthy();
   });
 
   it("passes the picked preset to onPick", async () => {
@@ -49,7 +57,7 @@ describe("PresetButtons with favorites", () => {
   it("puts a star on every product card", () => {
     render(<PresetButtons onPick={() => {}} isFavorite={() => false} onToggleFavorite={() => {}} />);
     expect(screen.getAllByRole("button", { name: /^Lisa lemmikuks: / })).toHaveLength(PRESETS.length);
-    expect(screen.getByRole("button", { name: "Lisa lemmikuks: Snus, 3 mg" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Lisa lemmikuks: Marlboro, 1 mg" }).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("shows a filled star on a favorite", () => {

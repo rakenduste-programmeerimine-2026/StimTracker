@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { clearRecentPicks, MAX_RECENT, readRecentPicks, RECENT_STORAGE_KEY, withPick } from "@/lib/intake/recent";
 
-const monster = { substance: "caffeine" as const, amountMg: 160, label: "Monster" };
+const monster = { substance: "caffeine" as const, amountMg: 160, label: "Battery" };
 const pouch = { substance: "nicotine" as const, amountMg: 11, label: "Garant Extreme" };
 
 afterEach(() => window.localStorage.clear());
 
 describe("withPick", () => {
   it("puts the newest first and does not repeat", () => {
-    const list = withPick(withPick(withPick([], monster), pouch), { ...monster, label: " monster " });
-    expect(list.map((p) => p.label)).toEqual([" monster ", "Garant Extreme"]);
+    const list = withPick(withPick(withPick([], monster), pouch), { ...monster, label: " battery " });
+    expect(list.map((p) => p.label)).toEqual([" battery ", "Garant Extreme"]);
   });
 
   it("keeps only the last few", () => {

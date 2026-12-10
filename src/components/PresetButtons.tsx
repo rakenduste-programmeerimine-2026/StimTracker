@@ -2,7 +2,7 @@
 
 import FavoriteStar from "@/components/FavoriteStar";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
-import { NICOTINE_GROUPS, PRESETS, type Preset } from "@/lib/intake/presets";
+import { PRESET_GROUPS, PRESETS, type Preset } from "@/lib/intake/presets";
 import { SUBSTANCES } from "@/lib/intake/substances";
 import styles from "./PresetButtons.module.css";
 
@@ -26,7 +26,12 @@ export default function PresetButtons({ onPick, isFavorite, onToggleFavorite }: 
               aria-label={`Lisa ${preset.label}, ${formatMg(preset.amountMg)}`}
             >
               <span className={styles.label}>{preset.label}</span>
-              <span className={styles.size}>{preset.size}</span>
+              <span className={styles.size}>
+                {/* "500 ml · 32 mg/100 ml": size and strength on lines of their own */}
+                {preset.size.split(" · ").map((part) => (
+                  <span key={part}>{part}</span>
+                ))}
+              </span>
               <span className={styles.amount}>
                 {formatAmount(preset.amountMg)}
                 <span className={styles.unit}>mg</span>
@@ -60,16 +65,14 @@ export default function PresetButtons({ onPick, isFavorite, onToggleFavorite }: 
             <h3 id={`presets-${substance}`} className={styles.heading}>
               {SUBSTANCE_LABEL[substance]}
             </h3>
-            {substance === "nicotine"
-              ? NICOTINE_GROUPS.map((group) => (
-                  <section key={group.id} className={styles.subgroup} aria-labelledby={`presets-${group.id}`}>
-                    <h4 id={`presets-${group.id}`} className={styles.subheading}>
-                      {group.label}
-                    </h4>
-                    {grid(presets.filter((preset) => preset.group === group.id))}
-                  </section>
-                ))
-              : grid(presets)}
+            {PRESET_GROUPS[substance].map((group) => (
+              <section key={group.id} className={styles.subgroup} aria-labelledby={`presets-${group.id}`}>
+                <h4 id={`presets-${group.id}`} className={styles.subheading}>
+                  {group.label}
+                </h4>
+                {grid(presets.filter((preset) => preset.group === group.id))}
+              </section>
+            ))}
           </section>
         );
       })}

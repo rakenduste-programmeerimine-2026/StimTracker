@@ -19,7 +19,7 @@
   box-shadow: 0 0 8px var(--tone);
 }
 
-/* Nicotine: pouches, cigarettes and vapes each in their own framed block. */
+/* Each kind of product in its own block, edged in the substance colour. */
 .subgroup {
   padding: 2px 0 2px 10px;
   border-left: 3px solid var(--tone);
@@ -107,6 +107,12 @@
 .size {
   font-size: 0.8rem;
   color: var(--muted);
+  display: flex;
+  flex-direction: column;
+}
+
+.size span {
+  white-space: nowrap;
 }
 
 /* Room for the star, so a long name does not run under it. */
