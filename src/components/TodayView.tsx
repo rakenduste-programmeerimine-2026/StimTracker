@@ -25,7 +25,8 @@ export default function TodayView(props: Props) {
   const store = useIntakes();
   const savedSettings = useSettings().settings;
   const settings = props.settings ?? savedSettings;
-  const liveNow = useNow();
+  // Read the clock again whenever the intakes change, so one just added counts.
+  const liveNow = useNow(60_000, store.intakes);
   const intakes = props.intakes ?? store.intakes;
   const status = props.intakes ? "ready" : store.status;
   const now = props.now ?? liveNow;
