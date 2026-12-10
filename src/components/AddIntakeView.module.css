@@ -2,7 +2,7 @@
   margin: 12px 0 20px;
   font-size: 2.75rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
 }
 
 .more {
@@ -17,7 +17,7 @@
   min-height: 52px;
   padding: 0 18px;
   border: 1px dashed var(--line);
-  border-radius: var(--r-md);
+  clip-path: var(--cut-md);
   background: none;
   font-weight: 650;
   cursor: pointer;
@@ -48,8 +48,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 12px 12px 18px;
-  border-radius: var(--r-md);
-  background: var(--text);
+  clip-path: var(--cut-md);
+  background: var(--primary);
   color: var(--bg);
   font-weight: 600;
   animation: toast-in 0.25s ease-out;
@@ -58,7 +58,7 @@
 .undo {
   padding: 8px 12px;
   border: 0;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: color-mix(in srgb, var(--bg) 12%, transparent);
   color: inherit;
   font-weight: 750;

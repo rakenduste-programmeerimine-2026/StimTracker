@@ -37,7 +37,7 @@
   padding: 10px 14px;
   border: 1px solid var(--tone-dim);
   border-left: 3px solid var(--tone);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--surface);
   white-space: nowrap;
   cursor: pointer;

@@ -6,8 +6,8 @@
   bottom: 0;
   z-index: 10;
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--line);
-  background: var(--bg);
+  border-top: 1px solid var(--accent);
+  background: var(--surface);
 }
 
 .list {
@@ -37,8 +37,10 @@
   width: 100%;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .icon {
@@ -52,7 +54,7 @@
 
 /* The current page: a short line on the bar's top edge. */
 .active {
-  color: var(--text);
+  color: var(--nicotine);
 }
 
 .active::before {
@@ -63,7 +65,7 @@
   width: 28px;
   height: 2px;
   transform: translateX(-50%);
-  background: var(--text);
+  background: var(--nicotine);
 }
 
 /* The add button is the main action: a solid square in the middle. */
@@ -72,9 +74,9 @@
   min-width: 0;
   width: 52px;
   height: 52px;
-  border-radius: var(--r-md);
-  background: var(--text);
-  color: var(--bg);
+  clip-path: var(--cut-sm);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .add .icon svg {
@@ -91,10 +93,12 @@
   white-space: nowrap;
 }
 
+/* On the Add page itself: a ring of the page colour inside the button. */
 .add.active {
-  color: var(--bg);
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  color: var(--on-accent);
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 0 0 4px var(--bg);
 }
 
 .add.active::before {

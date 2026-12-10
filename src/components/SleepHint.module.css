@@ -4,7 +4,7 @@
   align-items: flex-start;
   margin-top: 12px;
   padding: 16px;
-  border-radius: var(--r-md);
+  clip-path: var(--cut-md);
   background: var(--surface);
 }
 

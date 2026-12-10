@@ -5,7 +5,7 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--surface);
   color: inherit;
   cursor: pointer;

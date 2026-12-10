@@ -48,8 +48,9 @@
   align-items: flex-start;
   min-height: 84px;
   padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--tone);
+  clip-path: var(--cut-sm);
   background: var(--surface);
   text-align: left;
   cursor: pointer;
@@ -75,7 +76,7 @@
   margin-top: auto;
   font-size: 1.35rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   color: var(--tone);
 }
 

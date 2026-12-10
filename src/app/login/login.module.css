@@ -18,9 +18,13 @@
 
 .title {
   margin: 0;
-  font-size: clamp(2.2rem, 11vw, 3.4rem);
+  font-size: clamp(1.9rem, 8.6vw, 3rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    -2px 0 var(--accent),
+    2px 0 var(--nicotine);
   display: flex;
   align-items: center;
   gap: 0.28em;
@@ -44,7 +48,7 @@
 .notice {
   margin: 0 0 20px;
   padding: 12px 14px;
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   border: 1px solid color-mix(in srgb, var(--caffeine) 45%, transparent);
   background: color-mix(in srgb, var(--caffeine) 14%, transparent);
 }
@@ -54,7 +58,7 @@
   margin: 0;
   font-size: clamp(2rem, 9vw, 2.6rem);
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: 0.02em;
 }
 
 .back {

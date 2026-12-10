@@ -63,7 +63,7 @@
   padding: 10px 12px;
   border: 1px solid var(--tone-dim);
   border-left: 3px solid var(--tone);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: var(--surface);
   text-align: left;
   cursor: pointer;
@@ -106,7 +106,7 @@
   margin-bottom: 10px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
 }
 
 .problem p {
@@ -117,7 +117,7 @@
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  clip-path: var(--cut-sm);
   background: transparent;
   font-weight: 650;
   cursor: pointer;

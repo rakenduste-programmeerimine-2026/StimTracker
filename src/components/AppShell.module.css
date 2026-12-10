@@ -3,7 +3,8 @@
   top: 0;
   z-index: 10;
   border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
 }
 
 .headerInner {
@@ -19,9 +20,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    -1.5px 0 var(--accent),
+    1.5px 0 var(--nicotine);
 }
 
 .main {
