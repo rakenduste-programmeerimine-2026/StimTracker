@@ -109,11 +109,13 @@ export default function TodayView(props: Props) {
                 substance={s.substance}
                 curve={dayCurve(doses, s.substance, now)}
                 now={now}
+                doses={doses}
               />
             );
           })}
           <p className={styles.legend}>
-            Katkendjoon näitab, kuidas kogus langeb, kui rohkem ei lisa.
+            Pidev joon: kehas kuni praeguseni. Katkendjoon: kuidas kogus langeb, kui rohkem ei lisa. Kolmnurgad: lisamise
+            ajad.
           </p>
         </section>
       )}
