@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useFavorites } from "@/lib/favorites/store";
 import type { Favorite } from "@/lib/favorites/types";
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import { presetFor } from "@/lib/intake/presets";
 import { addIntake } from "@/lib/intake/store";
@@ -18,6 +19,7 @@ const CONFIRM_MS = 4000;
 export default function QuickFavorites() {
   const { status, favorites } = useFavorites();
   const [added, setAdded] = useState<string | null>(null);
+  const { t, lang } = useI18n();
 
   useEffect(() => {
     if (!added) return;
@@ -35,34 +37,35 @@ export default function QuickFavorites() {
       takenAt: new Date().toISOString(),
     });
     // On failure the intake store shows its error banner.
-    if (saved) setAdded(`Lisatud: ${saved.label}, ${formatMg(saved.amountMg)}`);
+    if (saved) setAdded(t("Lisatud: {name}, {mg}", { name: t(saved.label), mg: formatMg(saved.amountMg, lang) }));
   }
 
   return (
     <section className={styles.quick} aria-labelledby="quick-title">
       <h2 id="quick-title" className={styles.heading}>
-        Lemmikud
+        {t("Lemmikud")}
       </h2>
       {favorites.length === 0 ? (
-        <p className={styles.hint}>Pane Lisa lehel tootele täht, siis saad selle siit ühe vajutusega lisada.</p>
+        <p className={styles.hint}>{t("Pane Lisa lehel tootele täht, siis saad selle siit ühe vajutusega lisada.")}</p>
       ) : (
         <ul className={styles.list}>
           {favorites.map((favorite) => {
-            const detail = presetFor(favorite)?.size ?? SUBSTANCE_LABEL[favorite.substance];
+            const size = presetFor(favorite)?.size;
+            const detail = size ? size.split(" · ").map((part) => t(part)).join(" · ") : t(SUBSTANCE_LABEL[favorite.substance]);
             return (
               <li key={favorite.id}>
                 <button
                   type="button"
                   className={`${styles.row} ${styles[favorite.substance]}`}
                   onClick={() => void add(favorite)}
-                  aria-label={`Lisa ${favorite.label}, ${formatMg(favorite.amountMg)} ${SUBSTANCE_LABEL[favorite.substance].toLowerCase()}`}
+                  aria-label={t("Lisa {name}, {mg}", { name: t(favorite.label), mg: formatMg(favorite.amountMg, lang) }) + ` ${t(SUBSTANCE_LABEL[favorite.substance]).toLowerCase()}`}
                 >
                   <span className={styles.text}>
-                    <span className={styles.label}>{favorite.label}</span>
+                    <span className={styles.label}>{t(favorite.label)}</span>
                     <span className={styles.detail}>{detail}</span>
                   </span>
                   <span className={styles.amount}>
-                    {formatAmount(favorite.amountMg)}
+                    {formatAmount(favorite.amountMg, lang)}
                     <span className={styles.unit}>mg</span>
                   </span>
                   <span className={styles.plus} aria-hidden="true">
@@ -80,7 +83,7 @@ export default function QuickFavorites() {
         {added}
       </p>
       <Link href="/add" className={styles.manage}>
-        Lisa lemmikuid
+        {t("Lisa lemmikuid")}
       </Link>
     </section>
   );

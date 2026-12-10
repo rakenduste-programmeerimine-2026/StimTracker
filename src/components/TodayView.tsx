@@ -8,6 +8,7 @@ import QuickFavorites from "@/components/QuickFavorites";
 import SleepHint from "@/components/SleepHint";
 import SubstanceCard from "@/components/SubstanceCard";
 import { useNow } from "@/lib/hooks/useNow";
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { dayCurve } from "@/lib/intake/curve";
 import { loadIntakes, useIntakes } from "@/lib/intake/store";
 import { summarizeToday } from "@/lib/intake/today";
@@ -25,6 +26,7 @@ type Props = {
 
 export default function TodayView(props: Props) {
   const store = useIntakes();
+  const { t, locale } = useI18n();
   const savedSettings = useSettings().settings;
   const settings = props.settings ?? savedSettings;
   // Read the clock again whenever the intakes change, so one just added counts.
@@ -36,7 +38,7 @@ export default function TodayView(props: Props) {
   // Until the clock is known on the client, render only the heading so the
   // server HTML and the first client render are identical.
   if (!now) {
-    return <h1 className={styles.title}>Täna</h1>;
+    return <h1 className={styles.title}>{t("Täna")}</h1>;
   }
 
   const summaries = summarizeToday(intakes, now);
@@ -47,9 +49,9 @@ export default function TodayView(props: Props) {
 
   return (
     <>
-      <h1 className={styles.title}>Täna</h1>
+      <h1 className={styles.title}>{t("Täna")}</h1>
       <p className={styles.date}>
-        {now.toLocaleDateString("et-EE", {
+        {now.toLocaleDateString(locale, {
           weekday: "long",
           day: "numeric",
           month: "long",
@@ -58,15 +60,15 @@ export default function TodayView(props: Props) {
 
       {(status === "idle" || status === "loading") && (
         <p className={styles.status} role="status">
-          Laen tänaseid kirjeid…
+          {t("Laen tänaseid kirjeid…")}
         </p>
       )}
 
       {status === "error" && (
         <div className={styles.loadError} role="alert">
-          <p>{store.error}</p>
+          <p>{store.error && t(store.error)}</p>
           <button type="button" onClick={() => void loadIntakes()}>
-            Proovi uuesti
+            {t("Proovi uuesti")}
           </button>
         </div>
       )}
@@ -81,8 +83,9 @@ export default function TodayView(props: Props) {
         ))}
       </div>
       <p className={styles.gaugeKey}>
-        Silinder: täna kokku, katkendjoon on sinu päevalimiit. Keskmine riba: kofeiin kehas praegu (alla 50 mg ei sega und, üle
-        200 mg on rohkem kui üks ohutu doos).
+        {t(
+          "Silinder: täna kokku, katkendjoon on sinu päevalimiit. Keskmine riba: kofeiin kehas praegu (alla 50 mg ei sega und, üle 200 mg on rohkem kui üks ohutu doos).",
+        )}
       </p>
 
       {/* Live page only: tests pass their own intakes and no favorites. */}
@@ -93,7 +96,7 @@ export default function TodayView(props: Props) {
       {active.length > 0 && (
         <section className={styles.curves} aria-labelledby="curves-title">
           <h2 id="curves-title" className={styles.sectionTitle}>
-            Päeva jooksul
+            {t("Päeva jooksul")}
           </h2>
           {active.map((s) => {
             // Yesterday's doses too, so the curve starts at what was left at midnight.
@@ -114,24 +117,24 @@ export default function TodayView(props: Props) {
             );
           })}
           <p className={styles.legend}>
-            Pidev joon: kehas kuni praeguseni. Katkendjoon: kuidas kogus langeb, kui rohkem ei lisa. Kolmnurgad: lisamise
-            ajad.
+            {t("Pidev joon: kehas kuni praeguseni. Katkendjoon: kuidas kogus langeb, kui rohkem ei lisa. Kolmnurgad: lisamise ajad.")}
           </p>
         </section>
       )}
 
       {nothingToday && (
         <div className={styles.empty}>
-          <p>Täna pole veel midagi lisatud.</p>
+          <p>{t("Täna pole veel midagi lisatud.")}</p>
           <Link href="/add" className={styles.cta}>
-            Lisa esimene
+            {t("Lisa esimene")}
           </Link>
         </div>
       )}
 
       <p className={styles.note}>
-        Kehas oleva koguse hinnang põhineb keskmistel poolestusaegadel (kofeiin
-        5 h, nikotiin 2 h). See on ligikaudne ja ei ole meditsiiniline nõuanne.
+        {t(
+          "Kehas oleva koguse hinnang põhineb keskmistel poolestusaegadel (kofeiin 5 h, nikotiin 2 h). See on ligikaudne ja ei ole meditsiiniline nõuanne.",
+        )}
       </p>
     </>
   );

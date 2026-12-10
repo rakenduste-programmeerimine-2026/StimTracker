@@ -2,6 +2,7 @@
 
 import WeekChart from "@/components/WeekChart";
 import { useNow } from "@/lib/hooks/useNow";
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import { SUBSTANCES, type Substance } from "@/lib/intake/substances";
 import { useSettings } from "@/lib/settings/store";
@@ -23,10 +24,11 @@ export default function StatsView(props: Props) {
   const now = props.now ?? liveNow;
   const savedSettings = useSettings().settings;
   const settings = props.settings ?? savedSettings;
+  const { t } = useI18n();
 
   // Until the clock is known on the client, show only the heading, so the
   // server HTML and the first client render match.
-  if (!now) return <h1 className={styles.title}>Nädal</h1>;
+  if (!now) return <h1 className={styles.title}>{t("Nädal")}</h1>;
   return <StatsContent now={now} settings={settings} />;
 }
 
@@ -36,25 +38,26 @@ function StatsContent({ now, settings }: { now: Date; settings: Settings }) {
     [settings],
   );
   const state = useWeekStats(now, limits);
+  const { t, lang } = useI18n();
 
   return (
     <>
-      <h1 className={styles.title}>Nädal</h1>
+      <h1 className={styles.title}>{t("Nädal")}</h1>
       {state.status === "ready" && (
-        <p className={styles.range}>{weekLabel(state.stats.week.from, state.stats.week.to)}</p>
+        <p className={styles.range}>{weekLabel(state.stats.week.from, state.stats.week.to, lang)}</p>
       )}
 
       {state.status === "loading" && (
         <p className={styles.status} role="status">
-          Laen nädala kirjeid…
+          {t("Laen nädala kirjeid…")}
         </p>
       )}
 
       {state.status === "error" && (
         <div className={styles.loadError} role="alert">
-          <p>{state.error}</p>
+          <p>{t(state.error)}</p>
           <button type="button" onClick={state.retry}>
-            Proovi uuesti
+            {t("Proovi uuesti")}
           </button>
         </div>
       )}
@@ -66,9 +69,10 @@ function StatsContent({ now, settings }: { now: Date; settings: Settings }) {
 
 function WeekContent({ stats, limits, now }: { stats: WeekStats; limits: DailyLimits; now: Date }) {
   const nothing = SUBSTANCES.every((s) => stats.summary[s].count === 0);
+  const { t } = useI18n();
   return (
     <>
-      {nothing && <p className={styles.empty}>Sel nädalal pole veel midagi lisatud.</p>}
+      {nothing && <p className={styles.empty}>{t("Sel nädalal pole veel midagi lisatud.")}</p>}
       {SUBSTANCES.map((substance) => (
         <SubstanceWeek key={substance} substance={substance} stats={stats} limitMg={limits[substance]} now={now} />
       ))}
@@ -89,8 +93,10 @@ function SubstanceWeek({
 }) {
   const summary = stats.summary[substance];
   const over = stats.overLimit[substance];
-  const change = changeLabel(stats.change[substance].share, summary.totalMg);
-  const name = SUBSTANCE_LABEL[substance];
+  const { t, lang } = useI18n();
+  const change = changeLabel(stats.change[substance].share, summary.totalMg, lang);
+  const name = t(SUBSTANCE_LABEL[substance]);
+  const mg = (value: number) => formatMg(value, lang);
 
   return (
     <section className={`${styles.card} ${styles[substance] ?? ""}`} aria-labelledby={`week-${substance}`}>
@@ -99,7 +105,7 @@ function SubstanceWeek({
           {name}
         </h2>
         <span className={styles.total}>
-          {formatAmount(summary.totalMg)}
+          {formatAmount(summary.totalMg, lang)}
           <span className={styles.unit}>mg</span>
         </span>
       </div>
@@ -109,21 +115,21 @@ function SubstanceWeek({
 
       <dl className={styles.facts}>
         <div>
-          <dt>Päevas keskmiselt</dt>
-          <dd>{formatMg(summary.averageMg)}</dd>
+          <dt>{t("Päevas keskmiselt")}</dt>
+          <dd>{mg(summary.averageMg)}</dd>
         </div>
         <div>
-          <dt>Kõige rohkem</dt>
-          <dd>{summary.peak ? `${formatMg(summary.peak.mg)}, ${dayLong(summary.peak.day)}` : "–"}</dd>
+          <dt>{t("Kõige rohkem")}</dt>
+          <dd>{summary.peak ? `${mg(summary.peak.mg)}, ${dayLong(summary.peak.day, lang)}` : "–"}</dd>
         </div>
         <div>
-          <dt>Päevi, mil tarbisid</dt>
+          <dt>{t("Päevi, mil tarbisid")}</dt>
           <dd>{summary.activeDays} / 7</dd>
         </div>
         {over && (
           <div>
-            <dt>Üle limiidi ({formatMg(over.limitMg)})</dt>
-            <dd className={over.overDays > 0 ? styles.overLimit : undefined}>{daysLabel(over.overDays)}</dd>
+            <dt>{t("Üle limiidi ({mg})", { mg: mg(over.limitMg) })}</dt>
+            <dd className={over.overDays > 0 ? styles.overLimit : undefined}>{daysLabel(over.overDays, lang)}</dd>
           </div>
         )}
       </dl>

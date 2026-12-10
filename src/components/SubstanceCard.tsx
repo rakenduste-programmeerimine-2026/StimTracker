@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { caffeineZone } from "@/lib/intake/bodyZone";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import type { SubstanceSummary } from "@/lib/intake/today";
@@ -17,7 +18,10 @@ type Props = {
 
 export default function SubstanceCard({ summary, limitMg = null }: Props) {
   const { substance, count, takenMg, remainingMg, carriedMg } = summary;
-  const name = SUBSTANCE_LABEL[substance];
+  const { t, lang } = useI18n();
+  const name = t(SUBSTANCE_LABEL[substance]);
+  const mg = (value: number) => formatMg(value, lang);
+  const amount = (value: number) => formatAmount(value, lang);
   const limit = limitStatus(takenMg, limitMg);
   const scaleMg = gaugeScale(substance, limit.limitMg);
   const at = (mg: number) => `${Math.min(1, mg / scaleMg) * 100}%`;
@@ -34,18 +38,18 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
         <ul className={styles.ticks} aria-hidden="true">
           {marks.map((mg) => (
             <li key={mg} style={{ bottom: at(mg) }}>
-              {formatAmount(mg)}
+              {amount(mg)}
             </li>
           ))}
         </ul>
         <div
           className={styles.gauge}
           role="meter"
-          aria-label={`${name}: täna kokku`}
+          aria-label={t("{name}: täna kokku", { name })}
           aria-valuemin={0}
           aria-valuemax={scaleMg}
           aria-valuenow={Math.round(takenMg)}
-          aria-valuetext={`${formatAmount(takenMg)} / ${formatMg(limit.limitMg ?? scaleMg)}`}
+          aria-valuetext={`${amount(takenMg)} / ${mg(limit.limitMg ?? scaleMg)}`}
         >
           {takenMg > 0 && <div className={styles.fill} style={{ height: at(takenMg) }} />}
           {limit.limitMg !== null && (
@@ -55,13 +59,13 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
           <div className={styles.reading}>
             <span className={styles.caption}>
               {count > 0
-                ? "täna kokku"
+                ? t("täna kokku")
                 : carriedMg > 0
-                  ? "eilsest alles"
-                  : "täna pole lisatud"}
+                  ? t("eilsest alles")
+                  : t("täna pole lisatud")}
             </span>
-            <span className={styles.value}>{formatAmount(takenMg)}</span>
-            <span className={styles.scale}>/ {formatMg(limit.limitMg ?? scaleMg)}</span>
+            <span className={styles.value}>{amount(takenMg)}</span>
+            <span className={styles.scale}>/ {mg(limit.limitMg ?? scaleMg)}</span>
           </div>
           <h2 id={`card-${substance}`} className={styles.name}>
             {name}
@@ -74,22 +78,22 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
         <div className={styles.stats}>
           <dl className={styles.figures}>
             <div>
-              <dt>Kehas</dt>
+              <dt>{t("Kehas")}</dt>
               {/* Caffeine: in the colour of its zone on the bar beside it. */}
               <dd className={substance === "caffeine" ? styles[`zone-${caffeineZone(remainingMg)}`] : undefined}>
-                {formatMg(remainingMg)}
+                {mg(remainingMg)}
               </dd>
             </div>
             <div>
-              <dt>Kordi</dt>
+              <dt>{t("Kordi")}</dt>
               <dd>{count}</dd>
             </div>
           </dl>
           {limit.limitMg !== null && (
             <p className={`${styles.limitText} ${styles[limit.level] ?? ""}`}>
               {over
-                ? `${formatMg(limit.overMg)} üle limiidi`
-                : `${formatMg(limit.leftMg)} limiidini`}
+                ? t("{mg} üle limiidi", { mg: mg(limit.overMg) })
+                : t("{mg} limiidini", { mg: mg(limit.leftMg) })}
             </p>
           )}
         </div>

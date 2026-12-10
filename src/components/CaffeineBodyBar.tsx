@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { formatMg } from "@/lib/intake/labels";
 import { BODY_BAR_TOP_MG, caffeineZone, SINGLE_DOSE_CAFFEINE_MG, ZONE_TEXT, type BodyZone } from "@/lib/intake/bodyZone";
 import { SLEEP_CAFFEINE_MG } from "@/lib/intake/sleep";
@@ -34,17 +35,18 @@ export function cellHue(mg: number): number {
 // caffeine cylinder's panel, in the colour of the block it is in.
 export default function CaffeineBodyBar({ remainingMg }: Props) {
   const zone = caffeineZone(remainingMg);
+  const { t, lang } = useI18n();
 
   return (
     <div className={`${styles.wrap} ${styles[zone]}`}>
       <div
         className={styles.bar}
         role="meter"
-        aria-label="Kofeiin kehas praegu"
+        aria-label={t("Kofeiin kehas praegu")}
         aria-valuemin={0}
         aria-valuemax={BODY_BAR_TOP_MG}
         aria-valuenow={Math.round(remainingMg)}
-        aria-valuetext={`${formatMg(remainingMg)}, ${ZONE_TEXT[zone]}`}
+        aria-valuetext={`${formatMg(remainingMg, lang)}, ${t(ZONE_TEXT[zone])}`}
       >
         {BLOCKS.map((block, i) => {
           const cells = (block.to - block.from) / CELL_MG;

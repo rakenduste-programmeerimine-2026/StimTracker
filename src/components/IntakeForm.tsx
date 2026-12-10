@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useT } from "@/lib/i18n/LangProvider";
 import { SUBSTANCES } from "@/lib/intake/substances";
 import { SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import {
@@ -24,6 +25,7 @@ function emptyValues(now: Date): IntakeFormValues {
 
 export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) {
   const id = useId();
+  const t = useT();
   const [values, setValues] = useState<IntakeFormValues>(() => emptyValues(now()));
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -53,14 +55,14 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
   const errorText = (field: keyof IntakeFormValues) =>
     errors[field] ? (
       <p id={errorId(field)} className={styles.error}>
-        {errors[field]}
+        {t(errors[field])}
       </p>
     ) : null;
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate aria-label="Lisa käsitsi">
+    <form className={styles.form} onSubmit={handleSubmit} noValidate aria-label={t("Lisa käsitsi")}>
       <fieldset className={styles.fieldset} {...fieldProps("substance")}>
-        <legend className={styles.legend}>Aine</legend>
+        <legend className={styles.legend}>{t("Aine")}</legend>
         <div className={styles.choices}>
           {SUBSTANCES.map((substance) => (
             <label key={substance} className={`${styles.choice} ${styles[substance]}`}>
@@ -71,7 +73,7 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
                 checked={values.substance === substance}
                 onChange={(e) => update("substance", e.target.value)}
               />
-              {SUBSTANCE_LABEL[substance]}
+              {t(SUBSTANCE_LABEL[substance])}
             </label>
           ))}
         </div>
@@ -80,14 +82,14 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
 
       <div>
         <label className={styles.label} htmlFor={`${id}-amount`}>
-          Kogus (mg)
+          {t("Kogus (mg)")}
         </label>
         <input
           id={`${id}-amount`}
           className={styles.input}
           inputMode="decimal"
           autoComplete="off"
-          placeholder="nt 95"
+          placeholder={t("nt 95")}
           value={values.amountMg}
           onChange={(e) => update("amountMg", e.target.value)}
           {...fieldProps("amountMg")}
@@ -97,7 +99,7 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
 
       <div>
         <label className={styles.label} htmlFor={`${id}-time`}>
-          Aeg
+          {t("Aeg")}
         </label>
         <input
           id={`${id}-time`}
@@ -112,13 +114,13 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
 
       <div>
         <label className={styles.label} htmlFor={`${id}-label`}>
-          Nimetus (valikuline)
+          {t("Nimetus (valikuline)")}
         </label>
         <input
           id={`${id}-label`}
           className={styles.input}
           autoComplete="off"
-          placeholder="nt Monster, Velo"
+          placeholder={t("nt Monster, Velo")}
           value={values.label}
           onChange={(e) => update("label", e.target.value)}
           {...fieldProps("label")}
@@ -127,7 +129,7 @@ export default function IntakeForm({ onSubmit, now = () => new Date() }: Props) 
       </div>
 
       <button type="submit" className={styles.submit}>
-        Lisa
+        {t("Lisa")}
       </button>
     </form>
   );

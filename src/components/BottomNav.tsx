@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/LangProvider";
 import styles from "./BottomNav.module.css";
 
 // The add button stays in the middle: two links on each side.
@@ -71,9 +72,10 @@ function NavIcon({ icon }: { icon: Icon }) {
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
-    <nav className={styles.nav} aria-label="Peamenüü">
+    <nav className={styles.nav} aria-label={t("Peamenüü")}>
       <ul className={styles.list}>
         {NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
@@ -85,7 +87,7 @@ export default function BottomNav() {
                 <span className={styles.icon}>
                   <NavIcon icon={item.icon} />
                 </span>
-                <span className={styles.label}>{item.label}</span>
+                <span className={styles.label}>{t(item.label)}</span>
               </Link>
             </li>
           );

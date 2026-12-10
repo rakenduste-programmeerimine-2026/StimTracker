@@ -8,6 +8,7 @@ import PresetButtons from "@/components/PresetButtons";
 import RecentPicks from "@/components/RecentPicks";
 import { addFavorite, findFavorite, removeFavorite, useFavorites } from "@/lib/favorites/store";
 import type { Favorite, NewFavorite } from "@/lib/favorites/types";
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { formatMg } from "@/lib/intake/labels";
 import { useRecentPicks, type RecentPick } from "@/lib/intake/recent";
 import { addIntake, removeIntake } from "@/lib/intake/store";
@@ -20,6 +21,7 @@ export default function AddIntakeView() {
   const [lastAdded, setLastAdded] = useState<Intake | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [recent, remember] = useRecentPicks();
+  const { t, lang } = useI18n();
   // Re-render when favorites change, so the stars stay right.
   useFavorites();
 
@@ -55,7 +57,7 @@ export default function AddIntakeView() {
 
   return (
     <>
-      <h1 className={styles.title}>Lisa</h1>
+      <h1 className={styles.title}>{t("Lisa")}</h1>
 
       <FavoritePicks onPick={addAgain} />
 
@@ -93,7 +95,7 @@ export default function AddIntakeView() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            Muu kogus või aeg
+            {t("Muu kogus või aeg")}
           </span>
           <svg className={styles.chevron} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
@@ -110,15 +112,15 @@ export default function AddIntakeView() {
         {lastAdded && (
           <div className={styles.toast}>
             <span className={styles.toastText}>
-              Lisatud: {lastAdded.label}, {formatMg(lastAdded.amountMg)}
+              {t("Lisatud: {name}, {mg}", { name: t(lastAdded.label), mg: formatMg(lastAdded.amountMg, lang) })}
             </span>
             <FavoriteStar
-              name={`${lastAdded.label}, ${formatMg(lastAdded.amountMg)}`}
+              name={`${t(lastAdded.label)}, ${formatMg(lastAdded.amountMg, lang)}`}
               on={Boolean(findFavorite(lastAdded))}
               onToggle={() => toggleFavorite(lastAdded)}
             />
             <button type="button" className={styles.undo} onClick={undo}>
-              Võta tagasi
+              {t("Võta tagasi")}
             </button>
           </div>
         )}

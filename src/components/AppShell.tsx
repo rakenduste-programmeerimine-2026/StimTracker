@@ -1,4 +1,5 @@
 import BottomNav from "@/components/BottomNav";
+import LanguageToggle from "@/components/LanguageToggle";
 import Logo from "@/components/Logo";
 import IntakeErrorBanner from "@/components/IntakeErrorBanner";
 import SignOutButton from "@/components/SignOutButton";
@@ -15,6 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             StimTracker
           </span>
           <div className={styles.actions}>
+            <LanguageToggle />
             <ThemeToggle />
             <SignOutButton />
           </div>

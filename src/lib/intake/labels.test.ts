@@ -21,3 +21,10 @@ describe("formatAmount", () => {
     expect(formatAmount(1.5)).toBe("1,5");
   });
 });
+
+describe("formatMg in English", () => {
+  it("uses a decimal point", () => {
+    expect(formatMg(1.5, "en")).toBe("1.5 mg");
+    expect(formatAmount(1.5, "en")).toBe("1.5");
+  });
+});

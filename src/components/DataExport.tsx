@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { downloadBlob, fileNameFrom } from "@/lib/download";
+import { useT } from "@/lib/i18n/LangProvider";
 import { OFFLINE_MESSAGE } from "@/lib/intake/store";
 import styles from "./SettingsView.module.css";
 
@@ -17,6 +18,7 @@ const GENERIC_FAILURE = "Faili ei õnnestunud teha. Proovi uuesti.";
 // "Andmed" on the settings page: every intake as a CSV file for Excel.
 export default function DataExport() {
   const id = useId();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>(null);
 
@@ -49,19 +51,19 @@ export default function DataExport() {
   return (
     <section className={styles.section} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={styles.subtitle}>
-        Andmed
+        {t("Andmed")}
       </h2>
-      <p className={styles.lead}>Kõik sinu kirjed ühes failis, mille saab avada Excelis või Google Sheetsis.</p>
+      <p className={styles.lead}>{t("Kõik sinu kirjed ühes failis, mille saab avada Excelis või Google Sheetsis.")}</p>
 
       <div className={styles.stack}>
         {result && (
           <p className={result.ok ? styles.saved : styles.alert} role={result.ok ? "status" : "alert"}>
-            {result.message}
+            {t(result.message)}
           </p>
         )}
 
         <button type="button" className={styles.secondary} onClick={() => void download()} disabled={busy}>
-          {busy ? "Valmistan faili…" : "Laadi alla (CSV)"}
+          {busy ? t("Valmistan faili…") : t("Laadi alla (CSV)")}
         </button>
       </div>
     </section>

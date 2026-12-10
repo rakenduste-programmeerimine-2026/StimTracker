@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/i18n/server";
 import StatusPage from "@/components/StatusPage";
 
-export const metadata: Metadata = { title: "Lehte ei leitud · StimTracker" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await pageTitle("Lehte ei leitud") };
+}
 
 // Shown for an address the app does not have, e.g. a mistyped link.
 export default function NotFound() {

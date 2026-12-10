@@ -15,3 +15,11 @@
   width: 20px;
   height: 20px;
 }
+
+/* Flag of the language switch: a flag's own 3:2-ish shape, with a hairline
+   so the white stripe still shows on the light theme. */
+.toggle svg.flag {
+  width: 22px;
+  height: 14px;
+  outline: 1px solid var(--line);
+}

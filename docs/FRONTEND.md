@@ -91,12 +91,21 @@ Põhimõtted:
 
 ## UI reeglid
 
-- **Tekstid on eesti keeles.** Nupp ütleb, mis juhtub („Lisa", „Kustuta jäädavalt"), veateade ütleb, mis valesti läks ja mida teha.
+- **Tekstid on koodis eesti keeles** ja näidatakse läbi `t()`-i (vt „Keeled" allpool). Nupp ütleb, mis juhtub („Lisa", „Kustuta jäädavalt"), veateade ütleb, mis valesti läks ja mida teha.
 - **Vormid** kasutavad `noValidate` ja oma eestikeelseid teateid välja all (`aria-invalid`, `aria-describedby`). Väljad on kontrollitud (`value` + `onChange`), sest React 19 form action tühjendaks muidu väljad pärast saatmist.
 - **Kustutamine** küsib kinnitust: kirje puhul teine nupuvajutus, konto ja kõigi andmete puhul sõna KUSTUTA.
 - **Olekud**: igal andmeid laadival vaatel on laadimine, viga koos „Proovi uuesti" nupuga ja tühi olek, mis ütleb, mida edasi teha.
 - **Ligipääsetavus**: graafikutel on `role="img"` ja tekstiline kokkuvõte, tasemetel `role="meter"`, teadetel `role="status"` / `role="alert"`.
 - **Kell**: komponendid saavad `now` ja andmed testides propsina (`TodayView`, `HistoryView`, `StatsView`), päris lehel tulevad need `useNow`-st ja store'ist. Esimene renderdus näitab ainult pealkirja, et serveri ja brauseri HTML klapiks.
+
+## Keeled
+
+- Eesti keel on vaikimisi, inglise keel valitakse päises lipunupuga (`LanguageToggle`, näitab praeguse keele lippu). Valik on küpsises `stimtracker.lang`, nii et server renderdab lehe kohe õiges keeles.
+- Koodis kirjutatakse tekst eesti keeles ja see on ühtlasi tõlke võti: `const t = useT(); t("Võta tagasi")`, väärtustega `t("Lisatud: {name}, {mg}", { name, mg })`. Kuupäevad ja komad: `useI18n()` annab `lang` ja `locale`, `formatMg(mg, lang)`.
+- Serverikomponendis `<Translated>…</Translated>` või `getT()` / `pageTitle()` failist `src/lib/i18n/server.ts`.
+- Ingliskeelsed tekstid on failis `src/lib/i18n/en.ts`. Backendi eestikeelsed teated tõlgitakse samuti seal, näitamise hetkel; numbritega teated (nt „Limiit peab olema 0–1000 mg.") lähevad `EN_MESSAGE_PATTERNS`-i. Backendi koodi ei muudeta.
+- Salvestatud nimetus jääb eesti keelde („Kohv"), tõlgitakse näitamisel. Kasutaja enda nimetus, millele tõlget pole, jääb nagu on.
+- `src/lib/i18n/en.test.ts` kukub, kui mõnel tekstil pole tõlget: uue teksti lisamisel lisa rida ka `en.ts`-i.
 
 ## Testid
 

@@ -42,3 +42,15 @@ describe("daysLabel", () => {
     expect(daysLabel(3)).toBe("3 päeva");
   });
 });
+
+describe("in English", () => {
+  it("uses English words and day-month order", () => {
+    expect(weekdayShort(new Date(2026, 10, 23), "en")).toBe("Mo");
+    expect(weekLabel(new Date(2026, 10, 22), new Date(2026, 10, 28), "en")).toBe("22–28 Nov");
+    expect(weekLabel(new Date(2026, 10, 28), new Date(2026, 11, 4), "en")).toBe("28 Nov – 4 Dec");
+    expect(changeLabel(0.25, 500, "en")).toBe("+25% from the week before");
+    expect(changeLabel(0.01, 500, "en")).toBe("same as the week before");
+    expect(daysLabel(1, "en")).toBe("1 day");
+    expect(daysLabel(3, "en")).toBe("3 days");
+  });
+});

@@ -6,6 +6,7 @@ import { signIn, signUp } from "@/app/login/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { NEXT_PARAM } from "@/lib/auth/next";
 import { resetFavoritesStore } from "@/lib/favorites/store";
+import { useT } from "@/lib/i18n/LangProvider";
 import { resetIntakeStore } from "@/lib/intake/store";
 import { resetSettingsStore } from "@/lib/settings/store";
 import type { CredentialField } from "@/lib/auth/validation";
@@ -25,6 +26,7 @@ const SUBMIT_LABEL: Record<Mode, string> = { signIn: "Logi sisse", signUp: "Loo 
 // actions check it and send the user there after logging in.
 export default function LoginForm({ next }: { next?: string }) {
   const [mode, setMode] = useState<Mode>("signIn");
+  const t = useT();
 
   // Everyone passes this page between users (after logging out, before
   // logging in), so the previous user's intakes are forgotten here.
@@ -39,7 +41,7 @@ export default function LoginForm({ next }: { next?: string }) {
       <div className={styles.modes}>
         {(Object.keys(SUBMIT_LABEL) as Mode[]).map((m) => (
           <button key={m} type="button" className={styles.mode} aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {SUBMIT_LABEL[m]}
+            {t(SUBMIT_LABEL[m])}
           </button>
         ))}
       </div>
@@ -51,6 +53,7 @@ export default function LoginForm({ next }: { next?: string }) {
 
 function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
   const id = useId();
+  const t = useT();
   const [state, formAction, pending] = useActionState<ActionState<CredentialField>, FormData>(
     ACTIONS[mode],
     initialActionState,
@@ -70,16 +73,16 @@ function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
   const fieldError = (name: CredentialField) =>
     errors[name] ? (
       <p id={`${id}-${name}-error`} className={styles.error}>
-        {errors[name]}
+        {t(errors[name])}
       </p>
     ) : null;
 
   return (
-    <form className={styles.form} action={formAction} noValidate aria-label={SUBMIT_LABEL[mode]}>
+    <form className={styles.form} action={formAction} noValidate aria-label={t(SUBMIT_LABEL[mode])}>
       {next && <input type="hidden" name={NEXT_PARAM} value={next} />}
       <div>
         <label className={styles.label} htmlFor={`${id}-email`}>
-          E-post
+          {t("E-post")}
         </label>
         <input
           {...field("email")}
@@ -96,7 +99,7 @@ function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
 
       <div>
         <label className={styles.label} htmlFor={`${id}-password`}>
-          Parool
+          {t("Parool")}
         </label>
         <input
           {...field("password")}
@@ -108,23 +111,23 @@ function CredentialsForm({ mode, next }: { mode: Mode; next?: string }) {
         />
         {fieldError("password")}
         {mode === "signUp" && !errors.password && (
-          <p className={styles.hint}>Vähemalt {MIN_PASSWORD_LENGTH} märki.</p>
+          <p className={styles.hint}>{t("Vähemalt {n} märki.", { n: MIN_PASSWORD_LENGTH })}</p>
         )}
         {mode === "signIn" && (
           <Link className={styles.forgot} href={FORGOT_PASSWORD_PATH}>
-            Unustasid parooli?
+            {t("Unustasid parooli?")}
           </Link>
         )}
       </div>
 
       {state.message && (
         <p className={state.ok ? styles.notice : styles.alert} role={state.ok ? "status" : "alert"}>
-          {state.message}
+          {t(state.message)}
         </p>
       )}
 
       <button type="submit" className={styles.submit} disabled={pending}>
-        {pending ? "Oota…" : SUBMIT_LABEL[mode]}
+        {pending ? t("Oota…") : t(SUBMIT_LABEL[mode])}
       </button>
     </form>
   );
