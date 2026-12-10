@@ -30,3 +30,11 @@ export function limitStatus(takenMg: number, limitMg: number | null): LimitStatu
     overMg: Math.max(0, takenMg - limitMg),
   };
 }
+
+// The top of a Today gauge when no daily limit is set: 400 mg caffeine is
+// the most EFSA considers safe per day for adults. Nicotine has no safe
+// amount, so 20 mg (about a day of moderate use) is only a scale.
+export const DEFAULT_SCALE_MG: Record<"caffeine" | "nicotine", number> = {
+  caffeine: 400,
+  nicotine: 20,
+};

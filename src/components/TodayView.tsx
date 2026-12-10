@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
+import CaffeineBodyBar from "@/components/CaffeineBodyBar";
 import DayChart from "@/components/DayChart";
 import QuickFavorites from "@/components/QuickFavorites";
 import SleepHint from "@/components/SleepHint";
@@ -69,15 +71,19 @@ export default function TodayView(props: Props) {
         </div>
       )}
 
+      {/* Caffeine cylinder | caffeine in the body now | nicotine cylinder */}
       <div className={styles.gauges}>
         {summaries.map((summary) => (
-          <SubstanceCard
-            key={summary.substance}
-            summary={summary}
-            limitMg={limitFor(settings, summary.substance)}
-          />
+          <Fragment key={summary.substance}>
+            <SubstanceCard summary={summary} limitMg={limitFor(settings, summary.substance)} />
+            {summary.substance === "caffeine" && <CaffeineBodyBar remainingMg={summary.remainingMg} />}
+          </Fragment>
         ))}
       </div>
+      <p className={styles.gaugeKey}>
+        Silinder: täna kokku, tipp on päevalimiit. Keskmine riba: kofeiin kehas praegu (alla 50 mg ei sega und, üle
+        200 mg on rohkem kui üks ohutu doos).
+      </p>
 
       {/* Live page only: tests pass their own intakes and no favorites. */}
       {!props.intakes && status === "ready" && <QuickFavorites />}

@@ -23,15 +23,17 @@ describe("TodayView", () => {
     expect(screen.getByRole("link", { name: "Lisa esimene" }).getAttribute("href")).toBe("/add");
   });
 
-  it("shows taken and remaining amounts per substance", () => {
+  it("shows today's total in the cylinder and what is in the body on the bar", () => {
     render(<TodayView intakes={[intake("caffeine", 160, 10), intake("caffeine", 80, 15)]} now={now} />);
 
     const caffeine = screen.getByRole("article", { name: "Kofeiin" });
-    // 160 mg 5 h ago -> 80 mg, plus 80 mg just now = 160 of 240 mg
-    expect(within(caffeine).getByText("240 mg")).toBeTruthy(); // taken today
-    expect(within(caffeine).getByRole("meter").textContent).toContain("160mg"); // in body now
-    expect(within(caffeine).getByRole("meter").getAttribute("aria-valuenow")).toBe("67");
+    // 240 mg taken today, on the default 400 mg scale
+    expect(within(caffeine).getByRole("meter").getAttribute("aria-valuetext")).toBe("240 / 400 mg");
     expect(within(caffeine).getByText("2 korda")).toBeTruthy();
+    // 160 mg 5 h ago -> 80 mg, plus 80 mg just now = 160 mg in the body
+    expect(screen.getByRole("meter", { name: "Kofeiin kehas praegu" }).getAttribute("aria-valuetext")).toBe(
+      "160 mg, üle uneks sobiva",
+    );
 
     const nicotine = screen.getByRole("article", { name: "Nikotiin" });
     expect(within(nicotine).getByText("Täna pole veel lisatud.")).toBeTruthy();
@@ -53,21 +55,20 @@ describe("TodayView", () => {
     );
 
     const caffeine = screen.getByRole("article", { name: "Kofeiin" });
-    const limit = within(caffeine).getByRole("meter", { name: "Kofeiin: päevalimiidist kasutatud" });
-    expect(limit.getAttribute("aria-valuetext")).toBe("360 / 400 mg");
-    expect(within(caffeine).getByText("40 mg jäänud")).toBeTruthy();
+    expect(within(caffeine).getByRole("meter").getAttribute("aria-valuetext")).toBe("360 / 400 mg");
+    expect(within(caffeine).getByText("40 mg limiidini")).toBeTruthy();
 
     const nicotine = screen.getByRole("article", { name: "Nikotiin" });
-    expect(within(nicotine).getByText("17 mg jäänud")).toBeTruthy();
+    expect(within(nicotine).getByText("17 mg limiidini")).toBeTruthy();
   });
 
   it("says how much the limit was exceeded", () => {
     render(<TodayView intakes={[intake("caffeine", 450, 10)]} now={now} settings={{ caffeineLimitMg: 400, nicotineLimitMg: null }} />);
     const caffeine = screen.getByRole("article", { name: "Kofeiin" });
     expect(within(caffeine).getByText("50 mg üle limiidi")).toBeTruthy();
-    // No nicotine limit, no limit bar
+    // No nicotine limit: nothing about a limit under it
     const nicotine = screen.getByRole("article", { name: "Nikotiin" });
-    expect(within(nicotine).queryByRole("meter", { name: /päevalimiidist/ })).toBeNull();
+    expect(within(nicotine).queryByText(/limiidi/)).toBeNull();
   });
 
   it("says when the caffeine will be low enough for sleep", () => {

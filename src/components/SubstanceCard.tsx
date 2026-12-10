@@ -1,35 +1,27 @@
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import type { SubstanceSummary } from "@/lib/intake/today";
-import { limitStatus } from "@/lib/settings/limits";
+import { DEFAULT_SCALE_MG, limitStatus } from "@/lib/settings/limits";
 import styles from "./SubstanceCard.module.css";
 
-// A tall level that drains as the substance leaves the body: full right
-// after a dose, half-way after one half-life.
+// A measuring cylinder for today's total: it fills over the day and does not
+// drain. Its top is the daily limit (or a default scale without one), with
+// marks at each quarter. What is in the body now is shown elsewhere: for
+// caffeine by the bar between the cylinders, for nicotine in a line below.
 type Props = {
   summary: SubstanceSummary;
   // Daily limit from the settings page, null for none.
   limitMg?: number | null;
 };
 
+const QUARTERS = [1, 0.75, 0.5, 0.25];
+
 export default function SubstanceCard({ summary, limitMg = null }: Props) {
-  const { substance, count, takenMg, remainingMg, remainingShare, carriedMg } =
-    summary;
+  const { substance, count, takenMg, remainingMg, carriedMg } = summary;
   const name = SUBSTANCE_LABEL[substance];
   const limit = limitStatus(takenMg, limitMg);
-  const percent =
-    remainingShare === null ? 0 : Math.round(remainingShare * 100);
-  // Text that sits on top of the solid level switches to the contrast colour.
-  // The reading is near the top, so only an almost full level covers it.
-  // The name sits at the bottom (14–39 px of the 300 px gauge): it switches
-  // once the level covers half of it, about 9%.
-  const gaugeClass = [
-    styles.gauge,
-    percent >= 92 && styles.readingOnFill,
-    percent >= 70 && styles.captionOnFill,
-    percent >= 9 && styles.nameOnFill,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const scaleMg = limit.limitMg ?? DEFAULT_SCALE_MG[substance];
+  const percent = Math.min(100, (takenMg / scaleMg) * 100);
+  const over = limit.level === "over";
 
   return (
     <article
@@ -37,77 +29,57 @@ export default function SubstanceCard({ summary, limitMg = null }: Props) {
       aria-labelledby={`card-${substance}`}
     >
       <div
-        className={gaugeClass}
+        className={over ? `${styles.gauge} ${styles.overGauge}` : styles.gauge}
         role="meter"
-        aria-label={`${name}: tänasest kogusest kehas`}
+        aria-label={`${name}: täna kokku`}
         aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        aria-valuetext={`${percent}%`}
+        aria-valuemax={scaleMg}
+        aria-valuenow={Math.round(takenMg)}
+        aria-valuetext={`${formatAmount(takenMg)} / ${formatMg(scaleMg)}`}
       >
         {percent > 0 && (
           <div className={styles.fill} style={{ height: `${percent}%` }} />
         )}
         <div className={styles.reading}>
           <span className={styles.value}>
-            {formatAmount(remainingMg)}
-            <span className={styles.unit}>mg</span>
+            {formatAmount(takenMg)}
+            <span className={styles.scale}>/ {formatMg(scaleMg)}</span>
           </span>
           <span className={styles.caption}>
             {count > 0
-              ? "praegu kehas"
+              ? "täna kokku"
               : carriedMg > 0
                 ? "eilsest alles"
                 : "Täna pole veel lisatud."}
           </span>
         </div>
+        <ul className={styles.ticks} aria-hidden="true">
+          {QUARTERS.map((q) => (
+            <li key={q} style={{ bottom: `${q * 100}%` }}>
+              {formatAmount(scaleMg * q)}
+              {q === 1 && limit.limitMg !== null && " limiit"}
+            </li>
+          ))}
+        </ul>
         <h2 id={`card-${substance}`} className={styles.name}>
           {name}
         </h2>
       </div>
-      {limit.level !== "none" && limit.limitMg !== null && (
-        <div className={`${styles.limit} ${styles[limit.level] ?? ""}`}>
-          <div
-            className={styles.limitBar}
-            role="meter"
-            aria-label={`${name}: päevalimiidist kasutatud`}
-            aria-valuemin={0}
-            aria-valuemax={limit.limitMg}
-            aria-valuenow={Math.round(takenMg)}
-            aria-valuetext={`${formatAmount(takenMg)} / ${formatMg(limit.limitMg)}`}
-          >
-            <span
-              style={{ width: `${Math.min(1, limit.share ?? 0) * 100}%` }}
-            />
-          </div>
-          <p className={styles.limitText}>
-            <span>
-              {formatAmount(takenMg)} / {formatMg(limit.limitMg)}
-            </span>
-            <strong>
-              {limit.level === "over"
-                ? `${formatMg(limit.overMg)} üle limiidi`
-                : `${formatMg(limit.leftMg)} jäänud`}
-            </strong>
+      <div className={styles.below}>
+        {limit.limitMg !== null && (
+          <p className={`${styles.limitText} ${styles[limit.level] ?? ""}`}>
+            {over
+              ? `${formatMg(limit.overMg)} üle limiidi`
+              : `${formatMg(limit.leftMg)} limiidini`}
           </p>
-        </div>
-      )}
-      {count > 0 && (
-        <dl className={styles.facts}>
-          <div>
-            <dt>Täna kokku</dt>
-            <dd>{formatMg(takenMg)}</dd>
-          </div>
-          <div>
-            <dt>Kehas veel</dt>
-            <dd>{percent}%</dd>
-          </div>
-          <div>
-            <dt>Kordi</dt>
-            <dd>{count === 1 ? "1 kord" : `${count} korda`}</dd>
-          </div>
-        </dl>
-      )}
+        )}
+        {substance === "nicotine" && (count > 0 || carriedMg > 0) && (
+          <p>
+            kehas praegu <strong className={styles.body}>{formatMg(remainingMg)}</strong>
+          </p>
+        )}
+        {count > 0 && <p>{count === 1 ? "1 kord" : `${count} korda`}</p>}
+      </div>
     </article>
   );
 }

@@ -9,8 +9,7 @@
   --tone-dim: var(--nicotine-dim);
 }
 
-/* A measuring cylinder: the level shows how much of today's amount is still
-   in the body, the marks on the right are quarters. */
+/* A measuring cylinder: the level is today's total, the top the limit. */
 .gauge {
   position: relative;
   height: 300px;
@@ -21,72 +20,109 @@
   isolation: isolate;
 }
 
-.gauge::after {
+/* Over the limit: a red line along the top. */
+.overGauge::before {
   content: "";
   position: absolute;
   top: 0;
+  left: 0;
   right: 0;
-  bottom: 0;
-  width: 12px;
-  background: repeating-linear-gradient(
-    to top,
-    transparent 0 calc(25% - 1px),
-    var(--tick) calc(25% - 1px) 25%
-  );
-  pointer-events: none;
+  height: 3px;
+  background: var(--danger);
+  box-shadow: 0 0 10px var(--danger);
+  z-index: 2;
 }
 
-/* The level itself, flat, with a sharp line for the surface. */
+/* The level itself, with scan lines and a glowing surface. */
 .fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: -1;
-  /* Scan lines across the level, and a glowing surface. */
   background: repeating-linear-gradient(to top, var(--tone) 0 6px, color-mix(in srgb, var(--tone) 70%, var(--bg)) 6px 8px);
   border-top: 2px solid color-mix(in srgb, var(--tone) 55%, white);
   box-shadow: 0 0 18px var(--tone);
   transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The reading sits on its own dark label, so it stays readable on the level. */
 .reading {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 18px 16px 0;
+  width: fit-content;
+  max-width: 62%;
+  margin: 10px 0 0 10px;
+  padding: 4px 8px 6px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
 }
 
 .value {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  font-size: clamp(2.2rem, 11vw, 3rem);
   font-weight: 700;
-  letter-spacing: 0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.unit {
-  margin-left: 4px;
-  font-size: 0.4em;
+.scale {
+  font-size: 0.36em;
   font-weight: 600;
-  letter-spacing: 0;
-}
-
-.caption {
-  margin-top: 4px;
-  font-size: 0.85rem;
   color: var(--muted);
 }
 
-.readingOnFill .value,
-.captionOnFill .caption {
-  color: var(--on-accent);
+.caption {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Scale marks on the right edge, each with its amount. */
+.ticks {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticks li {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 3px;
+  transform: translateY(50%);
+  white-space: nowrap;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.ticks li::after {
+  content: "";
+  width: 10px;
+  height: 1px;
+  background: var(--text);
+}
+
+/* The top mark sits just under the rim. */
+.ticks li:first-child {
+  transform: translateY(calc(100% + 4px));
 }
 
 .name {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  left: 14px;
+  bottom: 12px;
   margin: 0;
   padding: 2px 8px;
   font-size: 1rem;
@@ -97,76 +133,32 @@
   background: var(--bg);
 }
 
-/* The name sits on its own dark label, so it keeps the substance colour
-   even when the level is above it. */
-.nameOnFill .name {
-  color: var(--tone);
-}
-
-.facts {
+.below {
   display: grid;
-  gap: 8px;
-  margin: 14px 4px 0;
-}
-
-.facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.facts dt {
-  color: var(--muted);
-}
-
-.facts dd {
-  margin: 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Daily limit: a thin bar under the gauge, warning colours near and over. */
-.limit {
-  margin: 14px 4px 0;
-}
-
-.limitBar {
-  height: 6px;
-  border-radius: 1px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.limitBar span {
-  display: block;
-  height: 100%;
-  background: var(--tone);
-}
-
-.limitText {
-  display: flex;
-  flex-direction: column-reverse;
   gap: 2px;
-  margin: 6px 0 0;
+  margin: 8px 4px 0;
   font-size: 0.85rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.limitText strong {
+.below p {
+  margin: 0;
+}
+
+.body {
+  color: var(--tone);
+}
+
+.limitText {
   font-weight: 650;
   color: var(--text);
 }
 
-.near .limitText strong {
-  color: var(--caffeine);
+.near {
+  color: var(--warn);
 }
 
-.over .limitBar span {
-  background: var(--danger);
-}
-
-.over .limitText strong {
+.over {
   color: var(--danger);
 }
