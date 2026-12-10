@@ -54,7 +54,7 @@ Need on hinnangud, mitte meditsiiniline nõuanne; UI ütleb seda Täna lehe allo
 | Komponent | Kasutus |
 | --- | --- |
 | `AppShell`, `BottomNav` | päis ja alumine menüü (Täna, Nädal, +, Ajalugu, Seaded) |
-| `SubstanceCard` | Täna lehe mõõtesilinder: täna kokku, tipp on päevalimiit (ilma limiidita vaikimisi skaala 400 / 20 mg, `DEFAULT_SCALE_MG`); nikotiinil all ka „kehas praegu" |
+| `SubstanceCard` | Täna lehe mõõtesilinder: täna kokku skaalal 0–500 mg (kofeiin) / 0–50 mg (nikotiin), jaotised viiendikes silindrist väljaspool; päevalimiit on katkendjoon (`gaugeScale`); nikotiinil all ka „kehas praegu" |
 | `CaffeineBodyBar` | kitsas riba silindrite vahel: kofeiin kehas praegu; roheline ≤ 50 mg (uni), kollane ≤ 200 mg (üks ohutu doos), punane üle selle (`lib/intake/bodyZone.ts`) |
 | `SleepHint`, `DayChart`, `QuickFavorites` | Täna lehe kaardid |
 | `PresetButtons`, `RecentPicks`, `FavoritePicks`, `FavoriteStar`, `IntakeForm` | Lisa leht |

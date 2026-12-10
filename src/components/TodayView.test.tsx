@@ -27,8 +27,8 @@ describe("TodayView", () => {
     render(<TodayView intakes={[intake("caffeine", 160, 10), intake("caffeine", 80, 15)]} now={now} />);
 
     const caffeine = screen.getByRole("article", { name: "Kofeiin" });
-    // 240 mg taken today, on the default 400 mg scale
-    expect(within(caffeine).getByRole("meter").getAttribute("aria-valuetext")).toBe("240 / 400 mg");
+    // 240 mg taken today, no limit set
+    expect(within(caffeine).getByRole("meter").getAttribute("aria-valuetext")).toBe("240 mg");
     expect(within(caffeine).getByText("2 korda")).toBeTruthy();
     // 160 mg 5 h ago -> 80 mg, plus 80 mg just now = 160 mg in the body
     expect(screen.getByRole("meter", { name: "Kofeiin kehas praegu" }).getAttribute("aria-valuetext")).toBe(

@@ -20,19 +20,6 @@
   isolation: isolate;
 }
 
-/* Over the limit: a red line along the top. */
-.overGauge::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--danger);
-  box-shadow: 0 0 10px var(--danger);
-  z-index: 2;
-}
-
 /* The level itself, with scan lines and a glowing surface. */
 .fill {
   position: absolute;
@@ -49,10 +36,11 @@
 /* The reading sits on its own dark label, so it stays readable on the level. */
 .reading {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   width: fit-content;
-  max-width: 62%;
+  max-width: calc(100% - 20px);
   margin: 10px 0 0 10px;
   padding: 4px 8px 6px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -85,42 +73,71 @@
   color: var(--muted);
 }
 
-/* Scale marks on the right edge, each with its amount. */
+/* The cylinder with its scale outside it: on the left for caffeine,
+   on the right for nicotine, so the numbers sit on the outer edges. */
+.scaleWrap {
+  position: relative;
+  padding-left: 30px;
+}
+
+.nicotine .scaleWrap {
+  padding-left: 0;
+  padding-right: 30px;
+}
+
 .ticks {
   position: absolute;
   top: 0;
-  right: 0;
   bottom: 0;
+  left: 0;
+  width: 30px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.nicotine .ticks {
+  left: auto;
+  right: 0;
+}
+
 .ticks li {
   position: absolute;
+  left: 0;
   right: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding-left: 3px;
+  justify-content: flex-end;
+  gap: 3px;
   transform: translateY(50%);
-  white-space: nowrap;
   font-size: 0.65rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--muted);
 }
 
 .ticks li::after {
   content: "";
-  width: 10px;
+  width: 6px;
   height: 1px;
-  background: var(--text);
+  background: var(--muted);
 }
 
-/* The top mark sits just under the rim. */
-.ticks li:first-child {
-  transform: translateY(calc(100% + 4px));
+.nicotine .ticks li {
+  flex-direction: row-reverse;
+}
+
+/* The daily limit: a dashed line across the cylinder, red once passed. */
+.limitLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--text);
+  z-index: 1;
+}
+
+.limitOver {
+  border-top-color: var(--danger);
+  box-shadow: 0 0 10px var(--danger);
 }
 
 .name {

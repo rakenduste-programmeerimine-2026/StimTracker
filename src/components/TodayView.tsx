@@ -81,7 +81,7 @@ export default function TodayView(props: Props) {
         ))}
       </div>
       <p className={styles.gaugeKey}>
-        Silinder: täna kokku, tipp on päevalimiit. Keskmine riba: kofeiin kehas praegu (alla 50 mg ei sega und, üle
+        Silinder: täna kokku, katkendjoon on sinu päevalimiit. Keskmine riba: kofeiin kehas praegu (alla 50 mg ei sega und, üle
         200 mg on rohkem kui üks ohutu doos).
       </p>
 
