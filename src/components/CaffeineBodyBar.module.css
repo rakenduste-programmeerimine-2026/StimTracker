@@ -17,72 +17,53 @@
   --zone: var(--danger);
 }
 
+/* Three blocks, as tall together as the cylinders, the thresholds between. */
 .bar {
-  --zones: linear-gradient(
-    to top,
-    var(--ok) 0 var(--sleep),
-    var(--warn) var(--sleep) var(--dose),
-    var(--danger) var(--dose) 100%
-  );
-  position: relative;
-  width: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 18px;
   height: 300px;
-  border: 1px solid var(--line);
-  background: var(--surface);
 }
 
-/* The zones, faint above the current level. */
-.bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--zones);
-  opacity: 0.18;
+.segmentWrap {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 0;
+  min-height: 0;
 }
 
-/* Up to the level the zones are bright. The gradient is sized to the whole
-   bar and anchored at the bottom, so each colour stays at its height. */
+/* Each block has the cylinders' cut corners (top right, bottom left). */
+.segment {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  background: color-mix(in srgb, var(--zone) 18%, transparent);
+}
+
 .fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  overflow: hidden;
+  background: var(--zone);
   box-shadow: 0 0 10px var(--zone);
   transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.fill::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 300px;
-  background: var(--zones);
-}
-
-.level {
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  height: 2px;
-  background: var(--text);
-}
-
+/* The threshold under a block: 200, then 50. */
 .mark {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, 50%);
-  padding: 0 2px;
+  padding: 2px 0;
+  text-align: center;
   font-size: 0.6rem;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--muted);
 }
 
+/* The amount now, in the colour of the block it is in. */
 .value {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--zone);

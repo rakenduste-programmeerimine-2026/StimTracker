@@ -19,6 +19,15 @@ describe("CaffeineBodyBar", () => {
   it("warns above a single safe dose and stops at the top", () => {
     const { container } = render(<CaffeineBodyBar remainingMg={450} />);
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("450 mg, üle ühe doosi piiri");
-    expect((container.querySelector("[style*=height]") as HTMLElement).style.height).toBe("100%");
+    const fills = [...container.querySelectorAll<HTMLElement>("[class*=fill]")].map((f) => f.style.height);
+    expect(fills).toEqual(["100%", "100%", "100%"]);
+  });
+
+  it("fills the blocks up to the level, with the thresholds between them", () => {
+    const { container } = render(<CaffeineBodyBar remainingMg={125} />);
+    // red 200–300 empty, amber 50–200 half full, green 0–50 full
+    const fills = [...container.querySelectorAll<HTMLElement>("[class*=fill]")].map((f) => f.style.height);
+    expect(fills).toEqual(["0%", "50%", "100%"]);
+    expect(screen.getByRole("meter").textContent).toBe("20050");
   });
 });
