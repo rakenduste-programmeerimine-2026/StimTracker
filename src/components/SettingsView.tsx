@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useT } from "@/lib/i18n/LangProvider";
 import { SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import { SUBSTANCES } from "@/lib/intake/substances";
 import { parseSettingsForm, settingsToForm, type LimitFormErrors, type LimitFormValues } from "@/lib/settings/form";
@@ -12,6 +13,7 @@ import styles from "./SettingsView.module.css";
 // intake with these.
 export default function SettingsView() {
   const id = useId();
+  const t = useT();
   const { status, settings, error: loadError } = useSettings();
   const [values, setValues] = useState<LimitFormValues>(() => settingsToForm(settings));
   const [errors, setErrors] = useState<LimitFormErrors>({});
@@ -52,17 +54,17 @@ export default function SettingsView() {
 
   return (
     <>
-      <h1 className={styles.title}>Seaded</h1>
+      <h1 className={styles.title}>{t("Seaded")}</h1>
       <p className={styles.lead}>
-        Pane endale päevalimiit. Täna lehel näed, kui lähedal sa sellele oled. Tühjaks jättes limiiti pole.
+        {t("Pane endale päevalimiit. Täna lehel näed, kui lähedal sa sellele oled. Tühjaks jättes limiiti pole.")}
       </p>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate aria-label="Päevalimiidid">
+      <form className={styles.form} onSubmit={handleSubmit} noValidate aria-label={t("Päevalimiidid")}>
         {/* After a save, its answer replaces the loading error, so the same
             message is never shown twice. */}
         {status === "error" && loadError && !message && (
           <p className={styles.alert} role="alert">
-            {loadError}
+            {t(loadError)}
           </p>
         )}
 
@@ -74,7 +76,7 @@ export default function SettingsView() {
           return (
             <div key={substance} className={`${styles.field} ${styles[substance] ?? ""}`}>
               <label className={styles.label} htmlFor={inputId}>
-                {SUBSTANCE_LABEL[substance]} päevas
+                {t("{name} päevas", { name: t(SUBSTANCE_LABEL[substance]) })}
               </label>
               <div className={styles.inputRow}>
                 <input
@@ -82,7 +84,7 @@ export default function SettingsView() {
                   className={styles.input}
                   inputMode="numeric"
                   autoComplete="off"
-                  placeholder="limiiti pole"
+                  placeholder={t("limiiti pole")}
                   value={values[field]}
                   onChange={(e) => update(field, e.target.value)}
                   aria-invalid={errors[field] ? true : undefined}
@@ -92,7 +94,7 @@ export default function SettingsView() {
               </div>
               {errors[field] ? (
                 <p id={errorId} className={styles.error}>
-                  {errors[field]}
+                  {t(errors[field])}
                 </p>
               ) : (
                 <p className={styles.hint}>
@@ -105,12 +107,12 @@ export default function SettingsView() {
 
         {message && (
           <p className={message.ok ? styles.saved : styles.alert} role={message.ok ? "status" : "alert"}>
-            {message.text}
+            {t(message.text)}
           </p>
         )}
 
         <button type="submit" className={styles.submit} disabled={saving || status === "loading"}>
-          {saving ? "Salvestan…" : "Salvesta"}
+          {saving ? t("Salvestan…") : t("Salvesta")}
         </button>
       </form>
     </>

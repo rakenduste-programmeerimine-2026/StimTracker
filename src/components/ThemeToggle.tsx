@@ -1,19 +1,21 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n/LangProvider";
 import { getTheme, setTheme, subscribeTheme } from "@/lib/theme";
 import styles from "./ThemeToggle.module.css";
 
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "dark" as const);
   const next = theme === "dark" ? "light" : "dark";
+  const t = useT();
 
   return (
     <button
       type="button"
       className={styles.toggle}
       onClick={() => setTheme(next)}
-      aria-label={next === "light" ? "Lülita heledale teemale" : "Lülita tumedale teemale"}
+      aria-label={next === "light" ? t("Lülita heledale teemale") : t("Lülita tumedale teemale")}
     >
       {theme === "dark" ? (
         // Sun: switch to light

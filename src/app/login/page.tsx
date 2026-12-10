@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import LanguageToggle from "@/components/LanguageToggle";
 import LoginForm from "@/components/LoginForm";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { NEXT_PARAM } from "@/lib/auth/next";
 import { loginNotice } from "@/lib/auth/notices";
+import { Translated } from "@/lib/i18n/LangProvider";
+import { pageTitle } from "@/lib/i18n/server";
 import styles from "./login.module.css";
 
-export const metadata: Metadata = { title: "Logi sisse · StimTracker" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await pageTitle("Logi sisse") };
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -20,6 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className={styles.page}>
       <div className={styles.top}>
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <div className={styles.intro}>
@@ -27,11 +33,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Logo className={styles.logo} />
           StimTracker
         </h1>
-        <p className={styles.lead}>Vaata, kui palju kofeiini ja nikotiini on sinus praegu.</p>
+        <p className={styles.lead}>
+          <Translated>Vaata, kui palju kofeiini ja nikotiini on sinus praegu.</Translated>
+        </p>
       </div>
       {notice && (
         <p className={styles.notice} role="status">
-          {notice.message}
+          <Translated>{notice.message}</Translated>
         </p>
       )}
       <LoginForm next={next} />

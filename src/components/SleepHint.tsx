@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n/LangProvider";
 import { caffeineLowAt, SLEEP_CAFFEINE_MG, sleepTimeLabel } from "@/lib/intake/sleep";
 import styles from "./SleepHint.module.css";
 
@@ -11,6 +12,7 @@ type Props = {
 // threshold if nothing more is taken.
 export default function SleepHint({ remainingMg, now }: Props) {
   const at = caffeineLowAt(remainingMg, now);
+  const { t, lang } = useI18n();
 
   return (
     <section className={styles.hint} aria-labelledby="sleep-title">
@@ -19,12 +21,12 @@ export default function SleepHint({ remainingMg, now }: Props) {
       </svg>
       <div>
         <h2 id="sleep-title" className={styles.title}>
-          {at ? `Uneks valmis ${sleepTimeLabel(at, now)}` : "Uneks valmis"}
+          {at ? t("Uneks valmis {time}", { time: sleepTimeLabel(at, now, lang) }) : t("Uneks valmis")}
         </h2>
         <p className={styles.text}>
           {at
-            ? `Siis on kofeiini alla ${SLEEP_CAFFEINE_MG} mg, kui rohkem ei joo.`
-            : `Kofeiini on alla ${SLEEP_CAFFEINE_MG} mg, see ei tohiks und segada.`}
+            ? t("Siis on kofeiini alla {mg} mg, kui rohkem ei joo.", { mg: SLEEP_CAFFEINE_MG })
+            : t("Kofeiini on alla {mg} mg, see ei tohiks und segada.", { mg: SLEEP_CAFFEINE_MG })}
         </p>
       </div>
     </section>

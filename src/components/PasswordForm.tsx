@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useState } from "react";
 import { updatePassword } from "@/app/password/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { MIN_PASSWORD_LENGTH, type NewPasswordField } from "@/lib/auth/validation";
+import { useT } from "@/lib/i18n/LangProvider";
 import styles from "./SettingsView.module.css";
 
 // The id the password reset link opens (/settings#password, see
@@ -20,6 +21,7 @@ const LABEL: Record<NewPasswordField, string> = {
 // any time. Other devices are signed out after a change.
 export default function PasswordForm() {
   const id = useId();
+  const t = useT();
   const [state, formAction, pending] = useActionState<ActionState<NewPasswordField>, FormData>(
     updatePassword,
     initialActionState,
@@ -36,20 +38,20 @@ export default function PasswordForm() {
   return (
     <section id={PASSWORD_SECTION_ID} className={styles.section} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={styles.subtitle}>
-        Parool
+        {t("Parool")}
       </h2>
       <p className={styles.lead}>
-        Kui tulid e-kirja lingiga, pane siia uus parool. Pärast muutmist logitakse sind teistes seadmetes välja.
+        {t("Kui tulid e-kirja lingiga, pane siia uus parool. Pärast muutmist logitakse sind teistes seadmetes välja.")}
       </p>
 
-      <form className={styles.form} action={formAction} noValidate aria-label="Muuda parooli">
+      <form className={styles.form} action={formAction} noValidate aria-label={t("Muuda parooli")}>
         {(Object.keys(LABEL) as NewPasswordField[]).map((name) => {
           const inputId = `${id}-${name}`;
           const errorId = `${inputId}-error`;
           return (
             <div key={name}>
               <label className={styles.plainLabel} htmlFor={inputId}>
-                {LABEL[name]}
+                {t(LABEL[name])}
               </label>
               <input
                 id={inputId}
@@ -64,10 +66,10 @@ export default function PasswordForm() {
               />
               {errors[name] ? (
                 <p id={errorId} className={styles.error}>
-                  {errors[name]}
+                  {t(errors[name])}
                 </p>
               ) : (
-                name === "password" && <p className={styles.hint}>Vähemalt {MIN_PASSWORD_LENGTH} märki.</p>
+                name === "password" && <p className={styles.hint}>{t("Vähemalt {n} märki.", { n: MIN_PASSWORD_LENGTH })}</p>
               )}
             </div>
           );
@@ -75,12 +77,12 @@ export default function PasswordForm() {
 
         {state.message && (
           <p className={state.ok ? styles.saved : styles.alert} role={state.ok ? "status" : "alert"}>
-            {state.message}
+            {t(state.message)}
           </p>
         )}
 
         <button type="submit" className={styles.submit} disabled={pending}>
-          {pending ? "Muudan…" : "Muuda parooli"}
+          {pending ? t("Muudan…") : t("Muuda parooli")}
         </button>
       </form>
     </section>

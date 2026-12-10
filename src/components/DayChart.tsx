@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n/LangProvider";
 import type { CurvePoint, DayCurve } from "@/lib/intake/curve";
 import { formatAmount, formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import { SLEEP_CAFFEINE_MG } from "@/lib/intake/sleep";
@@ -24,8 +25,8 @@ type Props = {
   doses?: readonly { takenAt: Date; amountMg: number }[];
 };
 
-function time(at: Date): string {
-  return at.toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit" });
+function time(at: Date, locale: string): string {
+  return at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
 // A round top for the scale, split in four: 363 mg -> 400 (100, 200, 300),
@@ -42,6 +43,7 @@ export function niceScale(peakMg: number): { top: number; step: number } {
 // its own scale, because caffeine is counted in hundreds of mg and nicotine
 // in single mg. Caffeine also shows the 50 mg sleep line.
 export default function DayChart({ substance, curve, now, doses = [] }: Props) {
+  const { t, lang, locale } = useI18n();
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const isCaffeine = substance === "caffeine";
   // Caffeine's scale reaches at least past the sleep line, so it is always drawn.
@@ -58,11 +60,16 @@ export default function DayChart({ substance, curve, now, doses = [] }: Props) {
   const current = curve.past.at(-1)?.mg ?? 0;
 
   const peak = curve.past.reduce<CurvePoint | null>((best, p) => (!best || p.mg > best.mg ? p : best), null);
-  const name = SUBSTANCE_LABEL[substance];
+  const name = t(SUBSTANCE_LABEL[substance]);
   const summary =
     peak && peak.mg > 0
-      ? `${name} kehas täna: kõige rohkem ${formatMg(peak.mg)} kell ${time(peak.at)}, praegu ${formatMg(current)}.`
-      : `${name} kehas täna: 0 mg.`;
+      ? t("{name} kehas täna: kõige rohkem {peak} kell {time}, praegu {now}.", {
+          name,
+          peak: formatMg(peak.mg, lang),
+          time: time(peak.at, locale),
+          now: formatMg(current, lang),
+        })
+      : t("{name} kehas täna: 0 mg.", { name });
   const levels = [1, 2, 3, 4].map((i) => i * step);
   const todayDoses = doses.filter((d) => d.takenAt.getTime() >= midnight && d.takenAt.getTime() <= now.getTime());
   const gradient = `day-fill-${substance}`;
@@ -71,7 +78,7 @@ export default function DayChart({ substance, curve, now, doses = [] }: Props) {
     <figure className={`${styles.chart} ${styles[substance]}`}>
       <figcaption className={styles.caption}>
         <span className={styles.name}>{name}</span>
-        <span className={styles.peak}>kuni {formatAmount(curve.peakMg)} mg</span>
+        <span className={styles.peak}>{t("kuni {mg} mg", { mg: formatAmount(curve.peakMg, lang) })}</span>
       </figcaption>
       <svg className={styles.plot} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
         <defs>
@@ -99,7 +106,7 @@ export default function DayChart({ substance, curve, now, doses = [] }: Props) {
           <g key={mg}>
             <line className={styles.grid} x1={LEFT} x2={W - RIGHT} y1={yAt(mg)} y2={yAt(mg)} />
             <text className={styles.amount} x={LEFT - 4} y={yAt(mg) + 3} textAnchor="end">
-              {formatAmount(mg)}
+              {formatAmount(mg, lang)}
             </text>
           </g>
         ))}
@@ -112,7 +119,7 @@ export default function DayChart({ substance, curve, now, doses = [] }: Props) {
           <g>
             <line className={styles.sleep} x1={LEFT} x2={W - RIGHT} y1={yAt(SLEEP_CAFFEINE_MG)} y2={yAt(SLEEP_CAFFEINE_MG)} />
             <text className={styles.sleepLabel} x={LEFT + 4} y={yAt(SLEEP_CAFFEINE_MG) - 3}>
-              uni {SLEEP_CAFFEINE_MG} mg
+              {t("uni {mg} mg", { mg: SLEEP_CAFFEINE_MG })}
             </text>
           </g>
         )}
@@ -133,7 +140,7 @@ export default function DayChart({ substance, curve, now, doses = [] }: Props) {
         {/* Now: a line, a dot on the curve and today's value. */}
         <line className={styles.now} x1={nowX} x2={nowX} y1={TOP} y2={bottom} />
         <text className={styles.nowLabel} x={nowX} y={TOP - 4} textAnchor={nowX > W - 60 ? "end" : nowX < LEFT + 30 ? "start" : "middle"}>
-          praegu {formatAmount(current)} mg
+          {t("praegu {mg} mg", { mg: formatAmount(current, lang) })}
         </text>
         <circle className={styles.dot} cx={nowX} cy={yAt(current)} r={3.5} />
       </svg>

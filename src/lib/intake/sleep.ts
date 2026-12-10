@@ -1,3 +1,4 @@
+import { LOCALE, type Lang } from "@/lib/i18n/lang";
 import { HALF_LIFE_HOURS } from "@/lib/intake/substances";
 
 // When is there little enough caffeine left to fall asleep easily?
@@ -25,11 +26,13 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 // "kell 23:10", "homme kell 01:20", or for later days "laup 4. dets kell 09:05".
-export function sleepTimeLabel(at: Date, now: Date): string {
-  const time = at.toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit" });
-  if (sameDay(at, now)) return `kell ${time}`;
+// In English "at 23:10", "tomorrow at 01:20", "Sat 4 Dec at 09:05".
+export function sleepTimeLabel(at: Date, now: Date, lang: Lang = "et"): string {
+  const en = lang === "en";
+  const time = at.toLocaleTimeString(LOCALE[lang], { hour: "2-digit", minute: "2-digit" });
+  if (sameDay(at, now)) return en ? `at ${time}` : `kell ${time}`;
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  if (sameDay(at, tomorrow)) return `homme kell ${time}`;
-  const day = at.toLocaleDateString("et-EE", { weekday: "short", day: "numeric", month: "short" });
-  return `${day} kell ${time}`;
+  if (sameDay(at, tomorrow)) return en ? `tomorrow at ${time}` : `homme kell ${time}`;
+  const day = at.toLocaleDateString(LOCALE[lang], { weekday: "short", day: "numeric", month: "short" });
+  return en ? `${day} at ${time}` : `${day} kell ${time}`;
 }

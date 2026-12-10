@@ -46,3 +46,11 @@ describe("sleepTimeLabel", () => {
     expect(sleepTimeLabel(new Date(2026, 11, 3, 9, 5), now)).toMatch(/kell 09:05$/);
   });
 });
+
+describe("sleepTimeLabel in English", () => {
+  it("says at and tomorrow", () => {
+    const now = new Date(2026, 11, 1, 18, 0);
+    expect(sleepTimeLabel(new Date(2026, 11, 1, 23, 10), now, "en")).toBe("at 23:10");
+    expect(sleepTimeLabel(new Date(2026, 11, 2, 1, 20), now, "en")).toBe("tomorrow at 01:20");
+  });
+});

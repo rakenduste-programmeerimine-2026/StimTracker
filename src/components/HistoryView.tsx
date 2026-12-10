@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useNow } from "@/lib/hooks/useNow";
+import { useI18n } from "@/lib/i18n/LangProvider";
+import type { T } from "@/lib/i18n/translate";
 import { groupByDay, type HistoryDay } from "@/lib/intake/history";
 import { formatMg, SUBSTANCE_LABEL } from "@/lib/intake/labels";
 import { isPending, loadIntakes, loadOlder, removeIntake, useIntakes } from "@/lib/intake/store";
@@ -11,18 +13,18 @@ import { startOfLocalDay } from "@/lib/intake/today";
 import type { Intake } from "@/lib/intake/types";
 import styles from "./HistoryView.module.css";
 
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("et-EE", { hour: "2-digit", minute: "2-digit" });
+function formatTime(iso: string, locale: string): string {
+  return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // "Täna", "Eile" or e.g. "esmaspäev, 30. november".
-function dayLabel(day: Date, today: Date): string {
+function dayLabel(day: Date, today: Date, t: T, locale: string): string {
   const daysAgo = Math.round((today.getTime() - day.getTime()) / MS_PER_DAY);
-  if (daysAgo === 0) return "Täna";
-  if (daysAgo === 1) return "Eile";
-  return day.toLocaleDateString("et-EE", { weekday: "long", day: "numeric", month: "long" });
+  if (daysAgo === 0) return t("Täna");
+  if (daysAgo === 1) return t("Eile");
+  return day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
 
 // The backend's days (src/lib/intake/history.ts), with today always first so
@@ -48,9 +50,12 @@ export default function HistoryView(props: Props) {
   const now = props.now ?? liveNow;
   // Id of the intake whose delete is waiting for confirmation.
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const { t, lang, locale } = useI18n();
+  const time = (iso: string) => formatTime(iso, locale);
+  const mg = (value: number) => formatMg(value, lang);
 
   if (!now) {
-    return <h1 className={styles.title}>Ajalugu</h1>;
+    return <h1 className={styles.title}>{t("Ajalugu")}</h1>;
   }
 
   function confirmDelete(id: string) {
@@ -59,34 +64,34 @@ export default function HistoryView(props: Props) {
   }
 
   function row(intake: Intake) {
-    const description = `${intake.label}, ${formatMg(intake.amountMg)} kell ${formatTime(intake.takenAt)}`;
+    const description = t("{name}, {mg} kell {time}", { name: t(intake.label), mg: mg(intake.amountMg), time: time(intake.takenAt) });
     return (
       <li
         key={intake.id}
         className={intake.substance === "nicotine" ? `${styles.item} ${styles.nicotineItem}` : styles.item}
       >
-        <span className={styles.time}>{formatTime(intake.takenAt)}</span>
+        <span className={styles.time}>{time(intake.takenAt)}</span>
         <span className={styles.what}>
-          <span className={styles.label}>{intake.label}</span>
+          <span className={styles.label}>{t(intake.label)}</span>
           <span className={styles.amount}>
-            {formatMg(intake.amountMg)} {SUBSTANCE_LABEL[intake.substance].toLowerCase()}
+            {mg(intake.amountMg)} {t(SUBSTANCE_LABEL[intake.substance]).toLowerCase()}
           </span>
         </span>
         <span className={styles.actions}>
           {isPending(intake.id) ? (
-            <span className={styles.saving}>Salvestan…</span>
+            <span className={styles.saving}>{t("Salvestan…")}</span>
           ) : confirmingId === intake.id ? (
             <>
               <button
                 type="button"
                 className={styles.confirm}
                 onClick={() => confirmDelete(intake.id)}
-                aria-label={`Kinnita: kustuta ${description}`}
+                aria-label={t("Kinnita: kustuta {name}", { name: description })}
               >
-                Kustuta
+                {t("Kustuta")}
               </button>
               <button type="button" className={styles.cancel} onClick={() => setConfirmingId(null)}>
-                Loobu
+                {t("Loobu")}
               </button>
             </>
           ) : (
@@ -94,9 +99,9 @@ export default function HistoryView(props: Props) {
               type="button"
               className={styles.delete}
               onClick={() => setConfirmingId(intake.id)}
-              aria-label={`Kustuta ${description}`}
+              aria-label={t("Kustuta {name}", { name: description })}
             >
-              Kustuta
+              {t("Kustuta")}
             </button>
           )}
         </span>
@@ -107,11 +112,11 @@ export default function HistoryView(props: Props) {
   if (status === "error") {
     return (
       <>
-        <h1 className={styles.title}>Ajalugu</h1>
+        <h1 className={styles.title}>{t("Ajalugu")}</h1>
         <div className={styles.loadError} role="alert">
-          <p>{error}</p>
+          <p>{error && t(error)}</p>
           <button type="button" onClick={() => void loadIntakes()}>
-            Proovi uuesti
+            {t("Proovi uuesti")}
           </button>
         </div>
       </>
@@ -121,9 +126,9 @@ export default function HistoryView(props: Props) {
   if (status !== "ready") {
     return (
       <>
-        <h1 className={styles.title}>Ajalugu</h1>
+        <h1 className={styles.title}>{t("Ajalugu")}</h1>
         <p className={styles.empty} role="status">
-          Laen kirjeid…
+          {t("Laen kirjeid…")}
         </p>
       </>
     );
@@ -134,11 +139,11 @@ export default function HistoryView(props: Props) {
 
   return (
     <>
-      <h1 className={styles.title}>Ajalugu</h1>
+      <h1 className={styles.title}>{t("Ajalugu")}</h1>
 
       {days.map((day) => {
         const headingId = `day-${day.day.getTime()}`;
-        const label = dayLabel(day.day, today);
+        const label = dayLabel(day.day, today, t, locale);
         const totals = SUBSTANCES.filter((s) => day.totalMg[s] > 0);
         return (
           <section key={day.day.getTime()} className={styles.day} aria-labelledby={headingId}>
@@ -150,7 +155,7 @@ export default function HistoryView(props: Props) {
                 <p className={styles.totals}>
                   {totals.map((substance) => (
                     <span key={substance} className={styles[substance]}>
-                      {formatMg(day.totalMg[substance])} {SUBSTANCE_LABEL[substance].toLowerCase()}
+                      {mg(day.totalMg[substance])} {t(SUBSTANCE_LABEL[substance]).toLowerCase()}
                     </span>
                   ))}
                 </p>
@@ -158,10 +163,10 @@ export default function HistoryView(props: Props) {
             </div>
             {day.intakes.length === 0 ? (
               <p className={styles.empty}>
-                Täna pole veel midagi lisatud. <Link href="/add">Lisa</Link>
+                {t("Täna pole veel midagi lisatud.")} <Link href="/add">{t("Lisa")}</Link>
               </p>
             ) : (
-              <ul className={styles.list} aria-label={`${label}: kirjed`}>
+              <ul className={styles.list} aria-label={t("{day}: kirjed", { day: label })}>
                 {day.intakes.map(row)}
               </ul>
             )}
@@ -172,9 +177,9 @@ export default function HistoryView(props: Props) {
       <div className={styles.more}>
         {older.status === "error" ? (
           <div className={styles.loadError} role="alert">
-            <p>{older.error}</p>
+            <p>{older.error && t(older.error)}</p>
             <button type="button" onClick={() => void loadOlder(now)}>
-              Proovi uuesti
+              {t("Proovi uuesti")}
             </button>
           </div>
         ) : older.hasMore ? (
@@ -184,10 +189,10 @@ export default function HistoryView(props: Props) {
             onClick={() => void loadOlder(now)}
             disabled={older.status === "loading"}
           >
-            {older.status === "loading" ? "Laen…" : "Näita vanemaid"}
+            {older.status === "loading" ? t("Laen…") : t("Näita vanemaid")}
           </button>
         ) : (
-          <p className={styles.end}>Vanemaid kirjeid pole.</p>
+          <p className={styles.end}>{t("Vanemaid kirjeid pole.")}</p>
         )}
       </div>
     </>

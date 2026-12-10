@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useState } from "react";
 import { deleteAccount, deleteMyData, getAccount, signOutEverywhere } from "@/app/account/actions";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { DELETE_WORD, type DeleteField } from "@/lib/account/input";
+import { useT } from "@/lib/i18n/LangProvider";
 import { resetIntakeStore } from "@/lib/intake/store";
 import styles from "./SettingsView.module.css";
 
@@ -17,6 +18,7 @@ export default function AccountActions() {
   const id = useId();
   const [email, setEmail] = useState<string | null>(null);
   const [open, setOpen] = useState<Danger>(null);
+  const t = useT();
 
   useEffect(() => {
     let active = true;
@@ -34,15 +36,15 @@ export default function AccountActions() {
   return (
     <section className={styles.section} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={styles.subtitle}>
-        Konto
+        {t("Konto")}
       </h2>
-      {email && <p className={styles.lead}>Sisse logitud: {email}</p>}
+      {email && <p className={styles.lead}>{t("Sisse logitud: {email}", { email })}</p>}
 
       <div className={styles.stack}>
-        <p className={styles.lead}>Kui jäid kuskil võõras seadmes sisse logituks, logi välja kõikjalt korraga.</p>
+        <p className={styles.lead}>{t("Kui jäid kuskil võõras seadmes sisse logituks, logi välja kõikjalt korraga.")}</p>
         <form action={signOutEverywhere}>
           <button type="submit" className={styles.secondary}>
-            Logi kõikjalt välja
+            {t("Logi kõikjalt välja")}
           </button>
         </form>
       </div>
@@ -51,8 +53,8 @@ export default function AccountActions() {
         {open === "data" ? (
           <ConfirmDelete
             action={deleteMyData}
-            label="Kustuta kõik andmed"
-            text="Kustutatakse kõik sinu kirjed. Konto ja päevalimiidid jäävad alles. Seda ei saa tagasi võtta."
+            label={t("Kustuta kõik andmed")}
+            text={t("Kustutatakse kõik sinu kirjed. Konto ja päevalimiidid jäävad alles. Seda ei saa tagasi võtta.")}
             onCancel={() => setOpen(null)}
             onDeleted={() => {
               // The pages load the now empty list again.
@@ -62,17 +64,19 @@ export default function AccountActions() {
         ) : open === "account" ? (
           <ConfirmDelete
             action={deleteAccount}
-            label="Kustuta konto"
-            text="Kustutatakse sinu konto koos kõigi kirjete ja päevalimiitidega. Seda ei saa tagasi võtta. Soovi korral laadi enne andmed alla."
+            label={t("Kustuta konto")}
+            text={t(
+              "Kustutatakse sinu konto koos kõigi kirjete ja päevalimiitidega. Seda ei saa tagasi võtta. Soovi korral laadi enne andmed alla.",
+            )}
             onCancel={() => setOpen(null)}
           />
         ) : (
           <div className={styles.row}>
             <button type="button" className={styles.dangerButton} onClick={() => setOpen("data")}>
-              Kustuta kõik andmed
+              {t("Kustuta kõik andmed")}
             </button>
             <button type="button" className={styles.dangerButton} onClick={() => setOpen("account")}>
-              Kustuta konto
+              {t("Kustuta konto")}
             </button>
           </div>
         )}
@@ -95,6 +99,7 @@ function ConfirmDelete({
   onDeleted?: () => void;
 }) {
   const id = useId();
+  const t = useT();
   const [state, formAction, pending] = useActionState<ActionState<DeleteField>, FormData>(action, initialActionState);
   // Controlled, so the word stays if the server answers with an error.
   const [word, setWord] = useState("");
@@ -113,7 +118,7 @@ function ConfirmDelete({
   if (state.ok) {
     return (
       <p className={styles.saved} role="status">
-        {state.message}
+        {state.message && t(state.message)}
       </p>
     );
   }
@@ -123,7 +128,7 @@ function ConfirmDelete({
       <p className={styles.dangerText}>{text}</p>
       <div>
         <label className={styles.plainLabel} htmlFor={`${id}-confirm`}>
-          Kirjuta kinnituseks {DELETE_WORD}
+          {t("Kirjuta kinnituseks {word}", { word: DELETE_WORD })}
         </label>
         <input
           id={`${id}-confirm`}
@@ -139,23 +144,23 @@ function ConfirmDelete({
         />
         {error && (
           <p id={`${id}-confirm-error`} className={styles.error}>
-            {error}
+            {t(error)}
           </p>
         )}
       </div>
 
       {state.message && (
         <p className={styles.alert} role="alert">
-          {state.message}
+          {t(state.message)}
         </p>
       )}
 
       <div className={styles.row}>
         <button type="submit" className={styles.confirmDanger} disabled={pending || !confirmed}>
-          {pending ? "Kustutan…" : `${label} jäädavalt`}
+          {pending ? t("Kustutan…") : t("{action} jäädavalt", { action: label })}
         </button>
         <button type="button" className={styles.secondary} onClick={onCancel} disabled={pending}>
-          Loobu
+          {t("Loobu")}
         </button>
       </div>
     </form>
