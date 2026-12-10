@@ -1,0 +1,89 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sleep {
+  --zone: var(--ok);
+}
+
+.awake {
+  --zone: var(--warn);
+}
+
+.high {
+  --zone: var(--danger);
+}
+
+.bar {
+  --zones: linear-gradient(
+    to top,
+    var(--ok) 0 var(--sleep),
+    var(--warn) var(--sleep) var(--dose),
+    var(--danger) var(--dose) 100%
+  );
+  position: relative;
+  width: 16px;
+  height: 300px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* The zones, faint above the current level. */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--zones);
+  opacity: 0.18;
+}
+
+/* Up to the level the zones are bright. The gradient is sized to the whole
+   bar and anchored at the bottom, so each colour stays at its height. */
+.fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  box-shadow: 0 0 10px var(--zone);
+  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  background: var(--zones);
+}
+
+.level {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  height: 2px;
+  background: var(--text);
+}
+
+.mark {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  padding: 0 2px;
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.value {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--zone);
+}
