@@ -21,34 +21,58 @@
 .bar {
   display: flex;
   flex-direction: column;
-  width: 18px;
+  width: 20px;
   height: 300px;
 }
 
-.segmentWrap {
+.blockWrap {
   display: flex;
   flex-direction: column;
   flex-basis: 0;
   min-height: 0;
 }
 
-/* Each block has the cylinders' cut corners (top right, bottom left). */
-.segment {
-  position: relative;
+/* The outline: the block's own colour behind a 1px-smaller inner panel,
+   both with the cylinders' cut corners, so the diagonal edges are outlined
+   too. */
+.block {
+  --cut: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
   flex: 1;
-  overflow: hidden;
-  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
-  background: color-mix(in srgb, var(--zone) 18%, transparent);
+  padding: 1px;
+  clip-path: var(--cut);
+  background: color-mix(in srgb, var(--zone) 70%, transparent);
 }
 
-.fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--zone);
-  box-shadow: 0 0 10px var(--zone);
-  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+.cells {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 2px;
+  clip-path: var(--cut);
+  background: var(--bg);
+}
+
+/* One 10 mg cell, each a shade of its own; dim until the level reaches it. */
+.cell {
+  flex: 1;
+  min-height: 0;
+  background: hsl(var(--hue) 95% 55%);
+  opacity: 0.16;
+}
+
+.lit {
+  opacity: 1;
+  box-shadow: 0 0 6px hsl(var(--hue) 95% 55% / 0.7);
+}
+
+:global([data-theme="light"]) .cell {
+  background: hsl(var(--hue) 85% 42%);
+  opacity: 0.2;
+}
+
+:global([data-theme="light"]) .lit {
+  opacity: 1;
 }
 
 /* The threshold under a block: 200, then 50. */
