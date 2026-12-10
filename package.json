@@ -13,8 +13,7 @@
     "db:types": "npx --yes supabase@3.4.0 gen types typescript --remote --schema public > src/types/database.types.ts"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.0",
-    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/chakra-petch": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "next": "15.5.29",
